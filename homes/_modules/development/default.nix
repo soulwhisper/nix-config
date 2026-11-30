@@ -52,6 +52,7 @@ in
         tools = {
           prek = "latest";
           "github:can1357/oh-my-pi" = "latest";
+          "github:earendil-works/pi" = "latest";
           "github:rtk-ai/rtk" = "latest";
         }
         // lib.optionalAttrs (config.modules.kubernetes.enable) {
