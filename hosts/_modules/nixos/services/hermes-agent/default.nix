@@ -74,6 +74,11 @@ in
       type = lib.types.nullOr lib.types.str;
       default = null;
     };
+    sessionTokenEnvFile = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = "Environment file containing HERMES_DASHBOARD_SESSION_TOKEN.";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -150,8 +155,11 @@ in
       ];
       serviceConfig = serviceConfig // {
         ExecStart = lib.escapeShellArgs gatewayArgv;
-        # Webapp uses the bundled basic-auth provider on its public listener.
-        EnvironmentFile = [ cfg.authFile ];
+        # Webapp authentication providers are injected through independent secret files.
+        EnvironmentFile = [
+          cfg.authFile
+        ]
+        ++ lib.optional (cfg.sessionTokenEnvFile != null) cfg.sessionTokenEnvFile;
         # 75 = EX_TEMPFAIL (restart), 78 = EX_CONFIG (park), as in upstream's `gateway install`.
         RestartForceExitStatus = [ 75 ];
         SuccessExitStatus = [ 75 ];

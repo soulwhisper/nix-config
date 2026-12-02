@@ -44,6 +44,7 @@
         hermes-agent = {
           enable = true;
           authFile = config.sops.secrets."apps/default/auth".path;
+          sessionTokenEnvFile = config.sops.secrets."apps/hermes/session-token-env".path;
         };
 
         # : Services migrated to NAS
