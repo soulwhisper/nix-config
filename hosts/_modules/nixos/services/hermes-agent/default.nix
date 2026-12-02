@@ -90,9 +90,20 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    # Pin only the Webapp listener. Hermes continues to own all runtime
+    # config.yaml and .env state apart from these three managed leaves.
+    environment.etc."hermes/config.yaml".text = lib.generators.toYAML { } {
+      webapp = {
+        enabled = true;
+        host = "0.0.0.0";
+        port = 9120;
+      };
+    };
+
     networking.firewall.allowedTCPPorts = [
       8642
       9119
+      9120
     ];
 
     users.groups.hermes = { };
@@ -153,6 +164,8 @@ in
       ];
       serviceConfig = serviceConfig // {
         ExecStart = lib.escapeShellArgs gatewayArgv;
+        # Webapp uses the same dashboard auth provider on its public listener.
+        EnvironmentFile = [ cfg.authFile ];
         # 75 = EX_TEMPFAIL (restart), 78 = EX_CONFIG (park), as in upstream's `gateway install`.
         RestartForceExitStatus = [ 75 ];
         SuccessExitStatus = [ 75 ];

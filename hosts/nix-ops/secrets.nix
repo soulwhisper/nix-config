@@ -16,7 +16,10 @@
         };
         "apps/default/auth" = {
           owner = config.users.users.hermes.name;
-          restartUnits = [ "hermes-backend.service" ];
+          restartUnits = [
+            "hermes-gateway.service"
+            "hermes-backend.service"
+          ];
         };
       };
     };
