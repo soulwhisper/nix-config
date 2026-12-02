@@ -58,6 +58,10 @@ alerting:
 apps:
   default:
     auth: { default-password }
+  hermes:
+    env: |
+      HERMES_DASHBOARD_SESSION_TOEKN={hermes-session-token}
+      DEEPSEEK_API_KEY={deepseek-api-key}
   fvtt:
     auth: |
       FOUNDRY_ADMIN_KEY={fvtt-admin-password}
