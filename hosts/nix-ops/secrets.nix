@@ -18,8 +18,7 @@
           owner = config.users.users.hermes.name;
           restartUnits = [ "hermes-gateway.service" ];
         };
-        "apps/hermes/session-token-env" = {
-          sopsFile = ./hermes-session-token.sops.yaml;
+        "apps/hermes/env" = {
           owner = config.users.users.hermes.name;
           restartUnits = [ "hermes-gateway.service" ];
         };
