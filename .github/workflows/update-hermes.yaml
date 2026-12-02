@@ -1,0 +1,102 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+# yamllint disable rule:truthy
+name: Update Hermes Agent
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "0 3 * * *"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-hermes-agent
+  cancel-in-progress: false
+
+jobs:
+  update-hermes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+      - name: Check for updates
+        id: update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/update_hermes.py
+      - name: Install Nix
+        if: steps.update.outputs.changed == 'true'
+        uses: DeterminateSystems/nix-installer-action@ef8a148080ab6020fd15196c2084a2eea5ff2d25 # v22
+        with:
+          extra-args: --prefer-upstream-nix
+      - name: Update Hermes flake input
+        if: steps.update.outputs.changed == 'true'
+        run: nix flake update hermes-agent
+      - name: Build and smoke test Hermes
+        if: steps.update.outputs.changed == 'true'
+        env:
+          HERMES_VERSION: ${{ steps.update.outputs.hermes_version }}
+          HERMES_REVISION: ${{ steps.update.outputs.hermes_revision }}
+          HINDSIGHT_CLIENT_VERSION: ${{ steps.update.outputs.hindsight_client_version }}
+          AIOHTTP_RETRY_VERSION: ${{ steps.update.outputs.aiohttp_retry_version }}
+        run: |
+          set -euo pipefail
+          out=$(nix build --no-link --print-out-paths \
+            .#nixosConfigurations.nix-ops.config.modules.services.hermes-agent.package)
+          "$out/bin/hermes" --version | tee /tmp/hermes-version.txt
+          grep -F "Hermes Agent v${HERMES_VERSION}" /tmp/hermes-version.txt
+          grep -F "upstream ${HERMES_REVISION}" /tmp/hermes-version.txt
+          source <(head -n -1 "$out/bin/hermes")
+          "$HERMES_PYTHON" - <<'PY'
+          import os
+          from importlib.metadata import version
+
+          import aiohttp_retry
+          import hindsight_client
+          import hindsight_client_api
+
+          assert version("hindsight-client") == os.environ["HINDSIGHT_CLIENT_VERSION"]
+          assert version("aiohttp-retry") == os.environ["AIOHTTP_RETRY_VERSION"]
+          print("Hermes Python extras import and version checks passed")
+          PY
+      - name: Generate Token
+        if: steps.update.outputs.changed == 'true'
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3
+        id: app-token
+        with:
+          client-id: ${{ secrets.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+      - name: Create pull request for manual merge
+        if: steps.update.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          branch: chore/hermes-agent
+          title: "chore(deps): update Hermes Agent and Python extras"
+          commit-message: "chore(deps): update Hermes Agent and Python extras"
+          body: |
+            ## Summary
+            ${{ steps.update.outputs.summary }}
+
+            ## Verification
+
+            - Regenerated `flake.lock` with `nix flake update hermes-agent`.
+            - Built the nix-ops Hermes package.
+            - Checked the Hermes version and upstream revision.
+            - Imported `hindsight_client`, `hindsight_client_api`, and `aiohttp_retry` and checked both pinned package versions.
+
+            ## Merge
+
+            Manual review and merge are required. This workflow does not enable automatic merging or deploy the update.
+          add-paths: |
+            flake.nix
+            flake.lock
+            hosts/_modules/nixos/services/hermes-agent/default.nix
+            hosts/_modules/nixos/services/hermes-agent/hindsight-client.nix
+            hosts/_modules/nixos/services/hermes-agent/aiohttp-retry.nix
+          labels: |
+            area/nix
+          delete-branch: true

@@ -65,8 +65,9 @@ Rules:
 
 - Keep upstream's locked nixpkgs. Its `pm-packages.nix` patches patchelf
   0.19.2; nixos-26.05 has 0.15.2 and the patch does not apply.
-- The existing `update-flake-lock` workflow cannot chase tags; this pin is
-  manual unless a tag-bump workflow is added.
+- The scheduled `.github/workflows/update-hermes.yaml` workflow updates this pin
+  and the local PyPI extras, verifies the build and imports, and opens PRs for
+  manual merge. The commands above remain the one-off manual path.
 - Webapp basic auth uses the bundled `dashboard_auth/basic` provider. On
   nix-ops, `modules.services.hermes-agent.authFile` reads
   `sops.secrets."apps/default/auth".path` and passes it to the gateway as an
