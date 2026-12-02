@@ -18,6 +18,10 @@
           owner = config.users.users.hermes.name;
           restartUnits = [ "hermes-gateway.service" ];
         };
+        "apps/hermes/env" = {
+          owner = config.users.users.hermes.name;
+          restartUnits = [ "hermes-gateway.service" ];
+        };
       };
     };
   };

@@ -74,6 +74,11 @@ in
       type = lib.types.nullOr lib.types.str;
       default = null;
     };
+    extraEnvFile = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = "extra environment file containing HERMES_DASHBOARD_SESSION_TOKEN and *_API_KEY.";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -150,8 +155,10 @@ in
       ];
       serviceConfig = serviceConfig // {
         ExecStart = lib.escapeShellArgs gatewayArgv;
-        # Webapp uses the bundled basic-auth provider on its public listener.
-        EnvironmentFile = [ cfg.authFile ];
+        EnvironmentFile = [
+          cfg.authFile
+          cfg.extraEnvFile
+        ];
         # 75 = EX_TEMPFAIL (restart), 78 = EX_CONFIG (park), as in upstream's `gateway install`.
         RestartForceExitStatus = [ 75 ];
         SuccessExitStatus = [ 75 ];
