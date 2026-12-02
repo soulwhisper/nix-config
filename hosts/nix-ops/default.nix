@@ -43,7 +43,6 @@
         # : Agents
         hermes-agent = {
           enable = true;
-          address = "10.10.0.200";
           authFile = config.sops.secrets."apps/default/auth".path;
         };
 

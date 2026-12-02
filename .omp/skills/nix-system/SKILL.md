@@ -67,17 +67,12 @@ Rules:
   0.19.2; nixos-26.05 has 0.15.2 and the patch does not apply.
 - The existing `update-flake-lock` workflow cannot chase tags; this pin is
   manual unless a tag-bump workflow is added.
-- Dashboard basic auth uses the bundled `dashboard_auth/basic` provider:
-  username `admin`; the password is read from the gitignored
-  `temp/admin.pass`, hashed with the package's `hash_password`, and stored as
-  the sops secret `services/hermes/dashboard_password_hash`. The signing
-  secret is `services/hermes/dashboard_secret`. Both are rendered through
-  `hermes-dashboard-env` into `HERMES_HOME/.env`. The plaintext never enters
-  sops or the Nix store.
-- To rotate: write the new password to `temp/admin.pass`, compute the scrypt
-  hash with the package venv's Python, `sops set` the hash, then restart
-  `hermes-backend.service`. The soulwhisper PAM secret is a yescrypt hash and
-  cannot be used as the dashboard credential.
+- Webapp basic auth uses the bundled `dashboard_auth/basic` provider. On
+  nix-ops, `modules.services.hermes-agent.authFile` reads
+  `sops.secrets."apps/default/auth".path` and passes it to the gateway as an
+  `EnvironmentFile`. Rotate it through `hosts/nix-ops/secrets.sops.yaml` with
+  sops; `restartUnits` restarts `hermes-gateway.service`. The plaintext never
+  enters the Nix store.
 
 ## Chinese / GBK filenames (agent requirement)
 

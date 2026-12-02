@@ -50,15 +50,6 @@ let
     "gateway"
   ];
 
-  backendArgv = [
-    "${cfg.package}/bin/hermes"
-    "dashboard"
-    "--host"
-    cfg.address
-    "--port"
-    "9119"
-    "--no-open"
-  ];
 in
 {
   options.modules.services.hermes-agent = {
@@ -79,10 +70,6 @@ in
       default = [ "feishu" ];
       description = "Optional pyproject dependency groups added to the minimal package.";
     };
-    address = lib.mkOption {
-      type = lib.types.str;
-      default = "127.0.0.1";
-    };
     authFile = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
@@ -96,14 +83,13 @@ in
       webapp = {
         enabled = true;
         host = "0.0.0.0";
-        port = 9120;
+        port = 9119;
       };
     };
 
     networking.firewall.allowedTCPPorts = [
       8642
       9119
-      9120
     ];
 
     users.groups.hermes = { };
@@ -164,35 +150,12 @@ in
       ];
       serviceConfig = serviceConfig // {
         ExecStart = lib.escapeShellArgs gatewayArgv;
-        # Webapp uses the same dashboard auth provider on its public listener.
+        # Webapp uses the bundled basic-auth provider on its public listener.
         EnvironmentFile = [ cfg.authFile ];
         # 75 = EX_TEMPFAIL (restart), 78 = EX_CONFIG (park), as in upstream's `gateway install`.
         RestartForceExitStatus = [ 75 ];
         SuccessExitStatus = [ 75 ];
         RestartPreventExitStatus = [ 78 ];
-      };
-    };
-
-    systemd.services.hermes-backend = {
-      description = "Hermes Agent web dashboard and desktop backend";
-      wantedBy = [ "multi-user.target" ];
-      after = [ "network-online.target" ];
-      wants = [ "network-online.target" ];
-      environment = {
-        HOME = "/var/lib/hermes";
-        HERMES_HOME = "/var/lib/hermes/.hermes";
-        HERMES_MANAGED = "false";
-      };
-      path = [
-        cfg.package
-        pkgs.unstable.rtk
-        pkgs.bash
-        pkgs.coreutils
-        pkgs.git
-      ];
-      serviceConfig = serviceConfig // {
-        ExecStart = lib.escapeShellArgs backendArgv;
-        EnvironmentFile = [ cfg.authFile ];
       };
     };
   };
