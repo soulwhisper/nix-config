@@ -40,7 +40,6 @@ in
         settings = {
           experimental = true;
           disable_hints = [ "*" ];
-          always_keep_download = false;
           always_keep_install = false;
           idiomatic_version_file_enable_tools = [
             "node"
