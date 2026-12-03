@@ -24,7 +24,6 @@ in
       ])
       ++ (with pkgs.unstable; [
         just
-        prek
       ]);
 
     # mise — runtime version manager; preferred over direnv.
