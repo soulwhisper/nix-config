@@ -57,8 +57,8 @@
     programs.fzf = {
       enable = true;
       package = pkgs.unstable.fzf;
-      changeDirWidgetCommand = "fd --type d"; # alt + c
-      changeDirWidgetOptions = [
+      changeDirWidget.command = "fd --type d"; # alt + c
+      changeDirWidget.options = [
         "--height=40%"
         "--preview 'eza --color=always --follow-symlinks --tree {} | head -200'"
       ];
@@ -69,11 +69,13 @@
         "--style=full"
         "--preview 'bat --color=always {}'"
       ];
-      fileWidgetCommand = "fd --type f"; # ctrl + t
-      fileWidgetOptions = [
+      fileWidget.command = "fd --type f"; # ctrl + t
+      fileWidget.options = [
         "--height=40%"
         "--preview 'bat --color=always {}'"
       ];
+      # Atuin is sourced later and owns Ctrl-R for fish.
+      historyWidget.fish.command = "";
     };
 
     # ripgrep

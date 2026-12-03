@@ -3,9 +3,11 @@
   lib,
   pkgs,
   ...
-}: let
+}:
+let
   cfg = config.modules.themes.catppuccin;
-in {
+in
+{
   options.modules.themes.catppuccin = {
     flavor = lib.mkOption {
       type = lib.types.str;
@@ -14,8 +16,9 @@ in {
   };
 
   config = {
-    # enable catppuccin globally
+    # enable catppuccin globally and preserve automatic port enrollment
     catppuccin.enable = true;
+    catppuccin.autoEnable = true;
     catppuccin.flavor = cfg.flavor;
   };
 }
