@@ -48,7 +48,8 @@ jobs:
             .#nixosConfigurations.nix-ops.config.modules.services.hermes-agent.package)
           "$out/bin/hermes" --version | tee /tmp/hermes-version.txt
           grep -F "Hermes Agent v${HERMES_VERSION}" /tmp/hermes-version.txt
-          grep -F "upstream ${HERMES_REVISION}" /tmp/hermes-version.txt
+          # Hermes displays the first eight characters of the stamped full revision.
+          grep -F "upstream ${HERMES_REVISION:0:8}" /tmp/hermes-version.txt
           source <(head -n -1 "$out/bin/hermes")
           "$HERMES_PYTHON" - <<'PY'
           import os
