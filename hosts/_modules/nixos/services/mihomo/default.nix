@@ -8,15 +8,11 @@
 in {
   options.modules.services.mihomo = {
     enable = lib.mkEnableOption "mihomo";
-    subscription = lib.mkOption {
-      type = lib.types.nullOr lib.types.path;
-      default = null;
-      description = "The Shadowsocks links for the mihomo subscription.";
-    };
   };
 
   config = lib.mkIf cfg.enable {
     # : mihomo TUN conflicts with dae/singbox
+    # : update $SUBSCRIPTION with real subscription in config.yaml before start.
 
     networking.firewall.allowedTCPPorts = [1080 9201];
 
@@ -51,13 +47,6 @@ in {
       serviceConfig = {
         User = "appuser";
         Group = "appuser";
-        ExecStartPre = pkgs.writeShellScript "update-subscription" ''
-          cd /var/lib/mihomo
-          export SUBSCRIPTION=$(grep -v '^#' "${cfg.subscription}" | grep -v '^$' | head -1 | cut -d':' -f2-)
-          ${pkgs.envsubst}/bin/envsubst '$SUBSCRIPTION' < "config.yaml" > "config.yaml.new"
-          mv config.yaml.new config.yaml
-          chmod 644 config.yaml
-        '';
         ExecStart = "${pkgs.unstable.mihomo}/bin/mihomo -d /var/lib/mihomo -f /var/lib/mihomo/config.yaml -ext-ui ${pkgs.zashboard}";
         RuntimeDirectory = "mihomo";
         StateDirectory = "mihomo";
