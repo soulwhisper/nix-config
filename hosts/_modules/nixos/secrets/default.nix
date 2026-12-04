@@ -14,7 +14,7 @@
     sops = {
       # :: age
       age = {
-        keyFile = "${config.users.users.soulwhisper.home}/.config/age/nixos.key";
+        keyFile = "${config.users.users.soulwhisper.home}/.config/age/nix.key";
         generateKey = false;
       };
 
