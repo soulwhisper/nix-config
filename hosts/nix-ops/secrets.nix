@@ -10,10 +10,6 @@
 
       # services enabled by optional modules
       secrets = {
-        "alerting/pushover/auth" = {
-          owner = config.users.users.appuser.name;
-          restartUnits = [ "gatus.service" ];
-        };
         "apps/default/auth" = {
           owner = config.users.users.hermes.name;
           restartUnits = [ "hermes-gateway.service" ];

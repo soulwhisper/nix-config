@@ -50,11 +50,6 @@ shell:
 Full example covering all known keys:
 
 ```yaml
-alerting:
-  pushover:
-    auth: |
-      PUSHOVER_TOKEN={pushover-application-token}
-      PUSHOVER_KEY={pushover-user-key}
 apps:
   default:
     auth: { default-password }
