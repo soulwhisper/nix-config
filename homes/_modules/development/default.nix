@@ -48,6 +48,8 @@ in
           ];
         };
         tools = {
+          # User-facing age CLI; tracks upstream ahead of nixpkgs.
+          age = "latest";
           prek = "latest";
           "github:can1357/oh-my-pi" = "latest";
           "github:rtk-ai/rtk" = "latest";
