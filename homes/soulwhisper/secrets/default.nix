@@ -5,7 +5,10 @@
 }:
 {
   config = {
-    home.packages = [ pkgs.sops ];
+    home.packages = [
+      pkgs.sops
+      pkgs.age
+    ];
 
     sops = {
       # :: age

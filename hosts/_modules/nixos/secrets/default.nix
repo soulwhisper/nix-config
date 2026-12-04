@@ -6,7 +6,10 @@
 }:
 {
   config = {
-    environment.systemPackages = [ pkgs.sops ];
+    environment.systemPackages = [
+      pkgs.sops
+      pkgs.age
+    ];
 
     sops = {
       # :: age
