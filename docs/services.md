@@ -29,7 +29,7 @@ Module sources live in `hosts/_modules/nixos/services/`.
 
 - Servers run via systemd with a sops-provided config file; clients use the GUI.
 - Client connect string: `-p tcp://{domain}:11010`.
-- OPNsense port forward: Firewall → NAT → Port Forward, Interface = WAN,
+- Port-forward: Firewall → NAT → Port Forward, Interface = WAN,
   Protocol = TCP/UDP, Destination = WAN net, Port = 11010,
   Redirect target = {Server}, Redirect port = 11010.
 - Chosen over Tailscale for latency (Tailscale relay exceeded 2000 ms in tests).
@@ -59,14 +59,9 @@ Fixed allocations should not change; ranges group services by function.
 | 514 | vector |
 | 2022 | sftpgo (SSH) |
 | 1080 | http proxy |
-| 8000 | omlx (soulwhisper-studio) |
-| 4433 | AMT server |
 | 5432 | postgres |
-| 5678 | n8n |
 | 8123 | home-assistant |
-| 9090 | prometheus |
 | 11010 | easytier |
-| 30000 | fvtt |
 | 51820 | wireguard |
 | 60000–65000 | avahi |
 
@@ -75,7 +70,6 @@ Fixed allocations should not change; ranges group services by function.
 | Port | Service |
 |---|---|
 | 53 | adguard |
-| 5300 | mosdns |
 
 ### Storage (9000–9099)
 
@@ -104,25 +98,18 @@ Fixed allocations should not change; ranges group services by function.
 | 9202 | sftpgo-ui |
 | 9203 | meshcentral |
 | 9204 | scrutiny-ui |
-| 9205 | stork-ui |
 
 ### Kubernetes infrastructure (9300–9499)
 
 | Port | Service |
 |---|---|
 | 9300 | talos-api |
-| 9400 | gatus |
 
 ### Application development (9700–9799)
-
-| Port | Service |
-|---|---|
-| 9700 | postgrest |
 
 ### Applications (9800–9999)
 
 | Port | Service |
 |---|---|
-| 9800 | dockge |
 | 9801 | unifi-server |
 | 9802 | netbox |

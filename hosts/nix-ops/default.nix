@@ -33,8 +33,6 @@
         nut.enable = false;
 
         # : Infrastructure
-        # gatus.enable = true; # ep=:9400
-        # gatus.pushover.authFile = config.sops.secrets."alerting/pushover/auth".path;
         # tailscale.enable = true;
         # tailscale.derper.enable = true;
         unifi-server.enable = true; # ep=:9801
