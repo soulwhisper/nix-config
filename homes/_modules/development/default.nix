@@ -24,7 +24,6 @@ in
       ])
       ++ (with pkgs.unstable; [
         just
-        prek
       ]);
 
     # mise — runtime version manager; preferred over direnv.
@@ -40,7 +39,6 @@ in
         settings = {
           experimental = true;
           disable_hints = [ "*" ];
-          always_keep_download = false;
           always_keep_install = false;
           idiomatic_version_file_enable_tools = [
             "node"
