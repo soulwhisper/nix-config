@@ -13,7 +13,7 @@
     sops = {
       # :: age
       age = {
-        keyFile = "${config.xdg.configHome}/age/keys.txt";
+        keyFile = "${config.xdg.configHome}/age/nix.key";
         generateKey = false;
       };
 
@@ -27,7 +27,7 @@
     };
 
     home.sessionVariables = {
-      SOPS_AGE_KEY_FILE = "${config.xdg.configHome}/age/keys.txt";
+      SOPS_AGE_KEY_FILE = "${config.xdg.configHome}/age/nix.key";
     };
   };
 }
