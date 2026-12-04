@@ -17,7 +17,7 @@
     ]
   },
   "components": [
-    { "id": "inputs", "type": "external", "label": "Flake Inputs", "sublabel": "nixpkgs 26.05 + unstable", "pos": [40, 60], "size": [170, 64], "sources": [{ "path": "flake.nix", "line": 4, "end_line": 43, "label": "inputs" }] },
+    { "id": "inputs", "type": "external", "label": "Flake Inputs", "sublabel": "nixpkgs 26.11 + unstable", "pos": [40, 60], "size": [170, 64], "sources": [{ "path": "flake.nix", "line": 4, "end_line": 43, "label": "inputs" }] },
     { "id": "renovate", "type": "external", "label": "Renovate", "sublabel": "dependency automation", "pos": [40, 220], "size": [170, 64], "sources": [{ "path": "renovate.json5", "label": "config" }, { "path": ".github/workflows/update-flake.yaml", "label": "update-flake" }] },
     { "id": "ci", "type": "external", "label": "GitHub Actions", "sublabel": "ciSystems matrix build", "pos": [40, 360], "size": [170, 64], "sources": [{ "path": ".github/workflows/nix-build.yaml", "label": "nix-build" }] },
     { "id": "flake", "type": "backend", "label": "flake.nix", "sublabel": "outputs & overlays", "pos": [270, 260], "size": [170, 70], "sources": [{ "path": "flake.nix", "line": 77, "end_line": 112, "label": "outputs" }] },
