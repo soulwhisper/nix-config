@@ -3,7 +3,8 @@
   lib,
   pkgs,
   ...
-}: {
+}:
+{
   imports = [
     ./disko.nix
     ./hardware-configuration.nix
@@ -12,7 +13,7 @@
   ];
   config = {
     networking.hostName = "nixos";
-    system.stateVersion = "26.05";
+    system.stateVersion = "26.11";
     services.openssh = {
       enable = true;
       settings = {
@@ -27,12 +28,12 @@
       hashedPassword = "$y$j9T$PEt3REAMQzLLUB40CniJ5/$cYGDysSgf5XVHWpw4DVQT8SBW8TMamLKx84RBmOCd58";
       group = "soulwhisper";
       isNormalUser = true;
-      extraGroups = ["wheel"];
+      extraGroups = [ "wheel" ];
     };
     users.groups.soulwhisper = {
       gid = 1000;
     };
-    environment.systemPackages = with pkgs; [git];
+    environment.systemPackages = with pkgs; [ git ];
     boot.supportedFilesystems = {
       xfs = true;
     };

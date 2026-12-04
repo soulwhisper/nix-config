@@ -3,18 +3,18 @@
 
   inputs = {
     # Nixpkgs and unstable
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
-    nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
+    nixpkgs-unstable.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
 
     # home-manager - home user+dotfile manager
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # hermes-agent - native agent package, pinned to the upstream v0.23.5 tag.
     # Keep upstream's locked nixpkgs: its package carries a patched patchelf
-    # that does not apply to the older patchelf in nixos-26.05.
+    # that does not apply to the older patchelf in nixos-26.11.
     hermes-agent = {
       # v0.23.5 tag commit; tarball input keeps CI and local hashes identical.
       url = "tarball+https://github.com/NousResearch/hermes-agent/archive/a428f5344f777ccafe389c79d5b09384abef1437.tar.gz";
@@ -23,13 +23,13 @@
 
     # nix-darwin - nix modules for darwin (MacOS)
     nix-darwin = {
-      url = "github:LnL7/nix-darwin/nix-darwin-26.05";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # catppuccin - Soothing pastel theme for Nix
     catppuccin = {
-      url = "github:catppuccin/nix/release-26.05";
+      url = "github:catppuccin/nix/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # sops-nix - secrets with mozilla sops

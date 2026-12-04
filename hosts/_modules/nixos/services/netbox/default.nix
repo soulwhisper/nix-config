@@ -3,16 +3,12 @@
   lib,
   pkgs,
   ...
-}: let
+}:
+let
   cfg = config.modules.services.netbox;
   reverseProxyCaddy = config.modules.services.caddy;
-
-  salt = builtins.substring 0 50 (builtins.hashString "sha256" config.networking.hostName);
-  saltFile = pkgs.writeTextFile {
-    name = "netbox_salt";
-    text = salt;
-  };
-in {
+in
+{
   options.modules.services.netbox = {
     enable = lib.mkEnableOption "netbox";
     domain = lib.mkOption {
@@ -26,7 +22,7 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
-    networking.firewall.allowedTCPPorts = lib.mkIf (!reverseProxyCaddy.enable) [9802];
+    networking.firewall.allowedTCPPorts = lib.mkIf (!reverseProxyCaddy.enable) [ 9802 ];
 
     services.caddy.virtualHosts."${cfg.domain}".extraConfig = lib.mkIf reverseProxyCaddy.enable (
       (lib.optionalString cfg.internal "tls internal\n")
@@ -42,17 +38,16 @@ in {
       ''
     );
     users.users = lib.mkIf reverseProxyCaddy.enable {
-      caddy.extraGroups = ["netbox"];
+      caddy.extraGroups = [ "netbox" ];
     };
 
     # ref:https://github.com/NixOS/nixpkgs/issues/385193
     services.netbox = {
       enable = true;
-      port = 9802;
-      listenAddress = "0.0.0.0";
-      secretKeyFile = saltFile;
-      plugins = python3Packages:
-        with python3Packages; [
+      package = pkgs.netbox;
+      bind = "0.0.0.0:9802";
+      plugins =
+        _: with pkgs.netboxPlugins; [
           netbox-attachments
           netbox-bgp
           netbox-dns

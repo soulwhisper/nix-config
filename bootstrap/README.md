@@ -17,7 +17,7 @@ cd nix-config
 sudo python3 bootstrap/darwin_set_proxy.py
 
 # :: init, first switch installs darwin-rebuild
-sudo nix --extra-experimental-features 'nix-command flakes' run nix-darwin#darwin-rebuild -- switch --flake .#soulwhisper-mba
+sudo nix --extra-experimental-features 'nix-command flakes' run github:nix-darwin/nix-darwin/nix-darwin-26.11#darwin-rebuild -- switch --flake .#soulwhisper-mba
 ```
 
 ## NixOS

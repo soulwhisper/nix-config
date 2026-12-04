@@ -48,6 +48,8 @@ in
           ];
         };
         tools = {
+          # For post-quantum key rotation; pkgs.age remains for existing SOPS workflows.
+          age = "latest";
           prek = "latest";
           "github:can1357/oh-my-pi" = "latest";
           "github:rtk-ai/rtk" = "latest";
