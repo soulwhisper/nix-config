@@ -43,13 +43,13 @@
   };
   inir = {
     pname = "inir";
-    version = "v3.1.1";
+    version = "v3.2.0";
     src = fetchFromGitHub {
       owner = "snowarch";
       repo = "iNiR";
-      rev = "v3.1.1";
+      rev = "v3.2.0";
       fetchSubmodules = false;
-      sha256 = "sha256-vHns41Nld7tuIThs5v4TlK+nzEe9ZyPLUMWpPy2AaEA=";
+      sha256 = "sha256-exSo+VkTt8DnlRmyyaCttnI+pcTDem90PkpJ7x5q09c=";
     };
   };
   kubecolor-catppuccin = {
@@ -77,15 +77,15 @@
   };
   rime-moqi-yinxing = {
     pname = "rime-moqi-yinxing";
-    version = "8c3142bc91dd5faf8b45874f39a4c503ee9925c6";
+    version = "f590a5fd08285581e1fcd2f55f0764f14a2af548";
     src = fetchFromGitHub {
       owner = "gaboolic";
       repo = "rime-shuangpin-fuzhuma";
-      rev = "8c3142bc91dd5faf8b45874f39a4c503ee9925c6";
+      rev = "f590a5fd08285581e1fcd2f55f0764f14a2af548";
       fetchSubmodules = false;
-      sha256 = "sha256-ZPZbbT5wJkRLxF1dBGETSwY72ax6oBDvkpp/ZFKdNck=";
+      sha256 = "sha256-AbvXx1Cwfdh4jIGczOZiG4P4QOQO+2LzITxu1G73CWQ=";
     };
-    date = "2026-12-03";
+    date = "2026-12-04";
   };
   talos-api = {
     pname = "talos-api";
