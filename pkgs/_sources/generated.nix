@@ -31,15 +31,15 @@
   };
   dots-hyprland = {
     pname = "dots-hyprland";
-    version = "21733c3ca7f4edc20faafedea844dc96002c6f7f";
+    version = "cbd6bd02f80547431d0e68b095f1d3ae4aeab201";
     src = fetchFromGitHub {
       owner = "end-4";
       repo = "dots-hyprland";
-      rev = "21733c3ca7f4edc20faafedea844dc96002c6f7f";
+      rev = "cbd6bd02f80547431d0e68b095f1d3ae4aeab201";
       fetchSubmodules = false;
-      sha256 = "sha256-MgzaxrJ4TdnOJUchx2Txfe8PuItx82KVSn5ojyq6fxY=";
+      sha256 = "sha256-LvKVWj++cLj0WfwpiyxLUKfC35j9L+7B0ZPZA7+bZwI=";
     };
-    date = "2026-11-15";
+    date = "2026-12-06";
   };
   inir = {
     pname = "inir";
@@ -77,15 +77,15 @@
   };
   rime-moqi-yinxing = {
     pname = "rime-moqi-yinxing";
-    version = "f590a5fd08285581e1fcd2f55f0764f14a2af548";
+    version = "ae0b8908ed940387221651c693c9b2ad3bab8bbc";
     src = fetchFromGitHub {
       owner = "gaboolic";
       repo = "rime-shuangpin-fuzhuma";
-      rev = "f590a5fd08285581e1fcd2f55f0764f14a2af548";
+      rev = "ae0b8908ed940387221651c693c9b2ad3bab8bbc";
       fetchSubmodules = false;
-      sha256 = "sha256-AbvXx1Cwfdh4jIGczOZiG4P4QOQO+2LzITxu1G73CWQ=";
+      sha256 = "sha256-cmAuDwQiJwyXHxxZ6U9rvYv4VkepidOeJWkpoLXE6As=";
     };
-    date = "2026-12-04";
+    date = "2026-12-06";
   };
   talos-api = {
     pname = "talos-api";
