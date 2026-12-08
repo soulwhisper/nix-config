@@ -6,11 +6,12 @@ this directory explains how to operate and reason about it.
 | Document | Scope |
 |---|---|
 | [architecture.md](architecture.md) | Interactive flake architecture diagram and regeneration notes |
+| [decisions.md](decisions.md) | Rejected/deprecated components and chosen alternatives |
+| [macos-recovery.md](macos-recovery.md) | MacOS post-upgrade recovery |
 | [secrets.md](secrets.md) | SOPS workflow, age-key placement, secret template conventions |
 | [services.md](services.md) | Per-service operational notes and the port registry |
-| [decisions.md](decisions.md) | Rejected/deprecated components and chosen alternatives |
-| [terminal.md](terminal.md) | Terminal environment: zellij, Ghostty, fonts, input method |
 | [spec-desktop-support.md](spec-desktop-support.md) | Design spec for NixOS desktop support |
+| [terminal.md](terminal.md) | Terminal environment: zellij, Ghostty, fonts, input method |
 
 ## Conventions
 
