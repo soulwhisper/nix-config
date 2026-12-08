@@ -64,10 +64,8 @@
         # :: networking
         "brewforge/chinese/easytier-gui"
         "clash-verge-rev"
-        "little-snitch"
         "switchhosts" # replace adguard container
         "tailscale-app" # requires a kernel extension to work
-        "wireshark-app"
 
         # :: storage
         "dropbox"
@@ -81,7 +79,6 @@
         # :: productivity
         "acorn"
         "alfred" # powerpack replace tahoe and raycast
-        "cherry-studio"
         "discord"
         "ilok-license-manager"
         "obsidian"
@@ -97,9 +94,6 @@
         # :: utilities
         # https://github.com/jordanbaird/Ice/releases/download/0.11.13-dev.2/Ice.zip
         "nikitabobko/tap/aerospace" # replace rectangle-pro and swish
-        # "betterdisplay" # not-used
-        # "karabiner-elements" # not-used
-        # "keyboard-maestro" # not-used
         "pixpin" # replace cleanshotx
 
         # :: test
@@ -107,8 +101,6 @@
       ];
       masApps = {
         "Caffeinated" = 1362171212;
-        "DevHub" = 6476452351;
-        "iCost" = 1484262528;
         "Keka" = 470158793;
         "Numbers" = 409203825;
         "Pages" = 409201541;
