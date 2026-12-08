@@ -30,7 +30,6 @@ security find-generic-password -a "Nix Store" -w /Library/Keychains/System.keych
 
 sudo launchctl enable system/org.nixos.nix-daemon
 sudo launchctl bootstrap system /Library/LaunchDaemons/org.nixos.nix-daemon.plist
-sudo launchctl kickstart -k system/org.nixos.nix-daemon
 ```
 
 ## Recover Nix-config
