@@ -74,8 +74,8 @@
         "--height=40%"
         "--preview 'bat --color=always {}'"
       ];
-      # Atuin is sourced later and owns Ctrl-R for fish.
-      historyWidget.fish.command = "";
+      # Atuin owns Ctrl-R.
+      historyWidget.command = "";
     };
 
     # ripgrep
