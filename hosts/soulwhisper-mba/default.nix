@@ -41,6 +41,7 @@
       brews = [
         "FelixKratz/formulae/borders"
         "mas"
+        "mise" # fix tls1.2 issue
         "mole" # mo clean --dry-run / mo analyze / mo purge
         "gopeed" # replace transmission
       ];
