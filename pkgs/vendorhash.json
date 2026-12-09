@@ -1,4 +1,5 @@
 {
+  "multica-cli": "sha256-W3bHgeD4Q1p5X7XZmOAq4FyrtJF3684EmJV9ZaFnZxE=",
   "talos-api": "",
   "caddy-custom": "sha256-tIK6jtak2LTadTzEx7D+BFl4BdfmJ2fVwQ2sAN8kKD4=",
   "caddy-plugin-cloudflare": "",

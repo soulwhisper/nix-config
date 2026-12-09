@@ -11,6 +11,7 @@
   inir = pkgs.callPackage ./inir { };
   kubecolor-catppuccin = pkgs.callPackage ./kubecolor-catppuccin { };
   kubectl-switch = pkgs.callPackage ./kubectl-switch { };
+  multica-cli = pkgs.callPackage ./multica-cli { };
   rime-moqi-yinxing = pkgs.callPackage ./rime-moqi-yinxing { };
   talos-api = pkgs.callPackage ./talos-api { };
 }

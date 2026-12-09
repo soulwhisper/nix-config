@@ -125,6 +125,27 @@
         },
         "version": "v2.4.8"
     },
+    "multica-cli": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "multica-cli",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "multica-ai",
+            "repo": "multica",
+            "rev": "v0.14.2",
+            "sha256": "sha256-a5a3VoqcosluIdwJ83uYL/eXAly7LXr6VCu2zPMgQjA=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "v0.14.2"
+    },
     "rime-moqi-yinxing": {
         "cargoLock": null,
         "date": "2026-12-06",
