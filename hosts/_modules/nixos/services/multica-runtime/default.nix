@@ -71,7 +71,6 @@ in
           lib.makeBinPath (
             [
               cfg.package
-              pkgs.unstable.mise
               pkgs.git
               pkgs.bash
               pkgs.coreutils
