@@ -39,6 +39,7 @@
         vector.enable = true; # ep=:514
 
         # : Agents
+        multica-runtime.enable = true;
         hermes-agent = {
           enable = true;
           authFile = config.sops.secrets."apps/default/auth".path;

@@ -12,6 +12,7 @@
     ./kms
     ./meshcentral
     ./mihomo
+    ./multica-runtime
     ./netbox
     ./nfs4
     ./nut
