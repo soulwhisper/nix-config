@@ -52,6 +52,7 @@
 
         # :: development
         "ghostty"
+        "rex-app"
         "orbstack"
         "visual-studio-code"
 
