@@ -10,6 +10,7 @@ in
 {
   options.modules.development = {
     enable = lib.mkEnableOption "development";
+    systemMiseHarnesses = lib.mkEnableOption "system-wide Mise installations for shared agent harnesses";
   };
 
   config = lib.mkIf cfg.enable {
@@ -30,6 +31,7 @@ in
     programs.mise = {
       enable = true;
       package = pkgs.unstable.mise;
+      mutableSettings = true;
       enableBashIntegration = true;
       enableFishIntegration = true;
       globalConfig = {
@@ -51,8 +53,10 @@ in
           # For post-quantum key rotation; pkgs.age remains for existing SOPS workflows.
           age = "latest";
           prek = "latest";
-          "github:can1357/oh-my-pi" = "latest";
           "github:rtk-ai/rtk" = "latest";
+        }
+        // lib.optionalAttrs (!cfg.systemMiseHarnesses) {
+          "github:can1357/oh-my-pi" = "latest";
         }
         // lib.optionalAttrs (config.modules.kubernetes.enable) {
           "github:home-operations/flate" = "latest";
