@@ -3,9 +3,11 @@
   lib,
   pkgs,
   ...
-}: let
+}:
+let
   ifGroupsExist = groups: builtins.filter (group: builtins.hasAttr group config.users.groups) groups;
-in {
+in
+{
   config = {
     users.mutableUsers = false;
 
@@ -16,19 +18,22 @@ in {
       home = "/home/soulwhisper";
       group = "soulwhisper";
       shell = pkgs.bash; # nixos use bash as default
-      openssh.authorizedKeys.keys = lib.strings.splitString "\n" (builtins.readFile ../../../homes/soulwhisper/ssh.pub);
+      openssh.authorizedKeys.keys = lib.strings.splitString "\n" (
+        builtins.readFile ../../../homes/soulwhisper/ssh.pub
+      );
       hashedPasswordFile = config.sops.secrets."users/soulwhisper/password".path;
       isNormalUser = true;
-      extraGroups =
-        [
-          "wheel"
-          "users"
-        ]
-        ++ ifGroupsExist [
-          "dialout"
-          "network"
-          "samba-users"
-        ];
+      # Keep user services running at boot and after logout on NixOS servers.
+      linger = true;
+      extraGroups = [
+        "wheel"
+        "users"
+      ]
+      ++ ifGroupsExist [
+        "dialout"
+        "network"
+        "samba-users"
+      ];
     };
     users.groups.soulwhisper.gid = 1000;
 

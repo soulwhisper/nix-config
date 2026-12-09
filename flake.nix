@@ -6,6 +6,9 @@
     nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
     nixpkgs-unstable.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
 
+    # Rex - terminal multiplexer and personal server
+    rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+
     # home-manager - home user+dotfile manager
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
