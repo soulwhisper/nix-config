@@ -9,42 +9,27 @@ state under `/var/lib/multica-runtime`, and opens no inbound firewall ports.
 Oh-My-Pi (`omp`) and Antigravity (`agy`) are available to the daemon by default.
 The initial host-wide concurrency limit is two runs.
 
-The default API endpoint is `http://nas.homelab.internal:8080`; override
+The default API endpoint is `http://nas.homelab.internal:9400`; override
 `modules.services.multica-runtime.serverUrl` if the server is behind an HTTPS
 proxy. Use a URL reachable from `nix-ops`, never the NAS loopback address.
 
 ## Bootstrap
 
 1. Sign in to Multica and create a token under **Settings → API Token**.
-2. On `nix-ops`, run the token login as the runtime account. The CLI prompts for
-   the token without putting it in shell arguments or history:
+2. On `nix-ops`, bootstrap the runtime with the workspace slug:
 
    ```sh
-   sudo -u multica -H env MULTICA_SERVER_URL=http://nas.homelab.internal:8080 \
-     multica --profile nix-ops login --token
+   just multica bootstrap {workspace}
    ```
 
-3. Select the workspace that owns this runtime:
+   The recipe securely prompts for the token, selects the workspace, verifies the
+   profile without reading it, and starts the daemon.
+
+3. Check the daemon and the server-side runtime registration:
 
    ```sh
-   sudo -u multica -H env MULTICA_SERVER_URL=http://nas.homelab.internal:8080 \
-     multica --profile nix-ops workspace switch {workspace}
-   ```
-
-4. Confirm the profile exists without reading its contents, then start the unit:
-
-   ```sh
-   sudo test -f /var/lib/multica-runtime/.multica/profiles/nix-ops/config.json
-   systemctl start multica-daemon
-   ```
-
-5. Check the daemon and the server-side runtime registration:
-
-   ```sh
-   systemctl status multica-daemon
-   journalctl -u multica-daemon -b
-   sudo -u multica -H env MULTICA_SERVER_URL=http://nas.homelab.internal:8080 \
-     multica --profile nix-ops daemon status
+   just multica status
+   just multica logs -b
    ```
 
    The Multica **Runtimes** page should show `nix-ops` online with the expected
@@ -56,6 +41,8 @@ the one-time bootstrap, it starts automatically on later boots.
 
 ## Operations
 
+- Use `just multica start`, `stop`, `restart`, or `status` for service control;
+  use `just multica logs -f` to follow logs.
 - The runtime PAT renews automatically near expiry. Revocation or a failed
   renewal requires repeating `multica login --token`; then restart the unit.
 - Restart `multica-daemon` after adding another harness so tool discovery runs

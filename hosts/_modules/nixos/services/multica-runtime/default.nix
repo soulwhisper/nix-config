@@ -22,7 +22,7 @@ in
 
     serverUrl = lib.mkOption {
       type = lib.types.str;
-      default = "http://nas.homelab.internal:8080";
+      default = "http://nas.homelab.internal:9400";
       description = "Multica API URL reachable from this runtime.";
     };
 
