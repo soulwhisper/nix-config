@@ -7,11 +7,10 @@ let
   sourceData = pkgs.callPackage ../_sources/generated.nix { };
   packageData = sourceData.multica-cli;
   vendorData = lib.importJSON ../vendorhash.json;
-  version = lib.strings.removePrefix "v" packageData.version;
 in
-pkgs.buildGoModule {
+pkgs.buildGoModule rec {
   inherit (packageData) pname src;
-  inherit version;
+  version = lib.strings.removePrefix "v" packageData.version;
 
   sourceRoot = "${packageData.src.name}/server";
   vendorHash = vendorData.multica-cli;
