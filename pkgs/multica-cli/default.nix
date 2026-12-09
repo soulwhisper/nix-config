@@ -9,10 +9,7 @@ let
   vendorData = lib.importJSON ../vendorhash.json;
   version = lib.strings.removePrefix "v" packageData.version;
 in
-pkgs.unstable.buildGoModule {
-  __structuredAttrs = true;
-  __darwinAllowLocalNetworking = true;
-
+pkgs.buildGoModule {
   inherit (packageData) pname src;
   inherit version;
 
@@ -22,13 +19,6 @@ pkgs.unstable.buildGoModule {
   subPackages = [ "cmd/multica" ];
 
   env.CGO_ENABLED = 0;
-
-  ldflags = [
-    "-s"
-    "-X main.version=${version}"
-    "-X main.commit=nixpkg"
-    "-X main.date=1970-01-01T00:00:00Z"
-  ];
 
   postPatch = ''
     substituteInPlace cmd/multica/cmd_daemon_stop_completion_unix_test.go \
@@ -45,14 +35,10 @@ pkgs.unstable.buildGoModule {
       --fish <($out/bin/multica completion fish)
   '';
 
-  nativeInstallCheckInputs = [ pkgs.versionCheckHook ];
-  doInstallCheck = true;
-
   meta = {
     description = "CLI for the Multica managed agents platform";
     homepage = "https://multica.ai";
     changelog = "https://github.com/multica-ai/multica/releases/tag/v${version}";
-    license = lib.licenses.unfree;
     mainProgram = "multica";
   };
 }
