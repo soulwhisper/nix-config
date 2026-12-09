@@ -14,11 +14,14 @@
     ./services
 
     # : files
+    ./mise.nix
     ./nix.nix
     ./users.nix
   ];
 
   config = {
+    modules.mise.enable = true;
+
     # : linux_x86_64 only packages
     environment.systemPackages = with pkgs; [
       freefilesync
