@@ -75,6 +75,17 @@
       sha256 = "sha256-Nv03pvl0QQJ07bcZ+P4wAAU64XQNsSLPGKYSCsg3VS4=";
     };
   };
+  multica-cli = {
+    pname = "multica-cli";
+    version = "v0.14.2";
+    src = fetchFromGitHub {
+      owner = "multica-ai";
+      repo = "multica";
+      rev = "v0.14.2";
+      fetchSubmodules = false;
+      sha256 = "sha256-a5a3VoqcosluIdwJ83uYL/eXAly7LXr6VCu2zPMgQjA=";
+    };
+  };
   rime-moqi-yinxing = {
     pname = "rime-moqi-yinxing";
     version = "ae0b8908ed940387221651c693c9b2ad3bab8bbc";

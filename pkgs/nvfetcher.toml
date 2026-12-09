@@ -15,6 +15,9 @@ src.branch = "main"
 fetch.github = "mirceanton/kubectl-switch"
 src.github = "mirceanton/kubectl-switch"
 pinned = true  # pin golang version
+[multica-cli]
+fetch.github = "multica-ai/multica"
+src.github = "multica-ai/multica"
 [rime-moqi-yinxing]
 fetch.github = "gaboolic/rime-shuangpin-fuzhuma"
 src.git = "https://github.com/gaboolic/rime-shuangpin-fuzhuma.git"
