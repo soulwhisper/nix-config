@@ -6,8 +6,6 @@
 }:
 let
   cfg = config.modules.services.multica-runtime;
-  stateDir = "/var/lib/multica-runtime";
-  profile = "nix-ops";
 in
 {
   options.modules.services.multica-runtime = {
@@ -18,6 +16,12 @@ in
       default = pkgs.multica-cli;
       defaultText = lib.literalExpression "pkgs.multica-cli";
       description = "Multica CLI package used by the runtime.";
+    };
+
+    profile = lib.mkOption {
+      type = lib.types.nonEmptyStr;
+      default = "nix-ops";
+      description = "Persistent Multica CLI profile name used by this runtime.";
     };
 
     serverUrl = lib.mkOption {
@@ -46,8 +50,9 @@ in
     users.users.multica = {
       isSystemUser = true;
       group = "multica";
-      home = stateDir;
+      home = "/var/lib/multica-runtime";
       createHome = true;
+      shell = "${pkgs.shadow}/bin/nologin";
     };
 
     systemd.services.multica-daemon = {
@@ -58,10 +63,10 @@ in
 
       # The operator creates this profile during the documented PAT bootstrap.
       # Until then, leave the enabled unit inactive instead of crash-looping.
-      unitConfig.ConditionPathExists = "${stateDir}/.multica/profiles/${profile}/config.json";
+      unitConfig.ConditionPathExists = "/var/lib/multica-runtime/.multica/profiles/${cfg.profile}/config.json";
 
       environment = {
-        HOME = stateDir;
+        HOME = "/var/lib/multica-runtime";
         MULTICA_SERVER_URL = cfg.serverUrl;
         MULTICA_DAEMON_DEVICE_NAME = "nix-ops";
         MULTICA_DAEMON_MAX_CONCURRENT_TASKS = toString cfg.maxConcurrentTasks;
@@ -72,7 +77,6 @@ in
         pkgs.omp
         pkgs.antigravity-cli
         pkgs.git
-        pkgs.openssh
         pkgs.bash
         pkgs.coreutils
         pkgs.curl
@@ -91,11 +95,11 @@ in
       serviceConfig = {
         User = "multica";
         Group = "multica";
-        WorkingDirectory = stateDir;
+        WorkingDirectory = "/var/lib/multica-runtime";
         ExecStart = lib.escapeShellArgs [
           (lib.getExe cfg.package)
           "--profile"
-          profile
+          cfg.profile
           "daemon"
           "start"
           "--foreground"

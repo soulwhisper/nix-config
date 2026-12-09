@@ -13,6 +13,16 @@ The default API endpoint is `http://nas.homelab.internal:9400`; override
 `modules.services.multica-runtime.serverUrl` if the server is behind an HTTPS
 proxy. Use a URL reachable from `nix-ops`, never the NAS loopback address.
 
+The CLI profile defaults to `nix-ops`; change
+`modules.services.multica-runtime.profile` when another persistent identity is
+required. The just recipes accept matching `MULTICA_SERVER_URL` and
+`MULTICA_PROFILE` environment overrides.
+
+The runtime account uses a `nologin` shell, while the bootstrap commands execute
+through `sudo` without starting a login shell. Systemd hides other users' home
+directories. GitHub and Forgejo access is HTTPS-only: the runtime receives no
+OpenSSH client, personal SSH keys, or SSH agent.
+
 ## Bootstrap
 
 1. Sign in to Multica and create a token under **Settings → API Token**.
@@ -46,7 +56,8 @@ the one-time bootstrap, it starts automatically on later boots.
 - The runtime PAT renews automatically near expiry. Revocation or a failed
   renewal requires repeating `multica login --token`; then restart the unit.
 - Restart `multica-daemon` after adding another harness so tool discovery runs
-  again.
+  again. Add tools through `modules.services.multica-runtime.extraPackages`; do
+  not create a second Brew- or Mise-managed toolchain in the runtime home.
 - Upgrade the CLI through the Nix package and host rebuild. The service uses
   `--no-auto-update`; do not enable a second updater.
 - Every run inherits the daemon account's permissions. Use worktree execution,

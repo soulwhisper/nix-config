@@ -3,8 +3,8 @@ set quiet
 set script-interpreter := ['bash', '-euo', 'pipefail']
 set shell := ['bash', '-euo', 'pipefail', '-c']
 
-SERVER_URL := "http://nas.homelab.internal:9400"
-PROFILE := "nix-ops"
+SERVER_URL := env_var_or_default("MULTICA_SERVER_URL", "http://nas.homelab.internal:9400")
+PROFILE := env_var_or_default("MULTICA_PROFILE", "nix-ops")
 UNIT := "multica-daemon"
 
 [private]
