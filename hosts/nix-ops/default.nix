@@ -16,19 +16,6 @@
   # Address: 10.10.0.200; unifi portal: https://10.10.0.200:9801
 
   config = {
-    # Shared harnesses are installed separately with `mise install --system`.
-    environment.etc."mise/config.toml".source =
-      (pkgs.formats.toml { }).generate "mise-system-config.toml"
-        {
-          tools = {
-            "antigravity-cli" = "latest";
-            "github:can1357/oh-my-pi" = "latest";
-          };
-        };
-    systemd.tmpfiles.rules = [
-      "d /usr/local/share/mise 0755 root root - -"
-    ];
-
     # services.qemuGuest.enable = true;
     virtualisation.vmware.guest.enable = true;
 

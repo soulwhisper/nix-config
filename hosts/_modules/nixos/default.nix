@@ -14,6 +14,7 @@
     ./services
 
     # : files
+    ./mise.nix
     ./nix.nix
     ./users.nix
   ];
