@@ -68,7 +68,7 @@ in
       environment = {
         HOME = "/var/lib/multica-runtime";
         MULTICA_SERVER_URL = cfg.serverUrl;
-        MULTICA_DAEMON_DEVICE_NAME = "nix-ops";
+        MULTICA_DAEMON_DEVICE_NAME = cfg.profile;
         MULTICA_DAEMON_MAX_CONCURRENT_TASKS = toString cfg.maxConcurrentTasks;
       };
 
