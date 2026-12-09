@@ -85,7 +85,8 @@ in
         pkgs.gawk
         pkgs.gnutar
         pkgs.gzip
-      ] ++ cfg.extraPackages;
+      ]
+      ++ cfg.extraPackages;
 
       serviceConfig = {
         User = "multica";
