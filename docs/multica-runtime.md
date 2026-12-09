@@ -6,8 +6,9 @@ PostgreSQL database remain on the Synology NAS.
 The `multica-daemon.service` system unit starts at boot after the runtime profile
 has been bootstrapped. It uses the dedicated `multica` system account, keeps its
 state under `/var/lib/multica-runtime`, and opens no inbound firewall ports.
-Oh-My-Pi (`omp`) and Antigravity (`agy`) are available to the daemon by default.
-The initial host-wide concurrency limit is two runs.
+Oh-My-Pi (`omp`), Antigravity (`agy`), and RTK (`rtk`) are provided by the
+system-wide Mise installation under `/usr/local/share/mise`. The initial
+host-wide concurrency limit is two runs.
 
 The default API endpoint is `http://nas.homelab.internal:9400`; override
 `modules.services.multica-runtime.serverUrl` if the server is behind an HTTPS
@@ -24,6 +25,9 @@ directories. GitHub and Forgejo access is HTTPS-only: the runtime receives no
 OpenSSH client, personal SSH keys, or SSH agent.
 
 ## Bootstrap
+
+Before bootstrapping the runtime, install the configured system tools and publish
+their shims with `mise install --system` and `mise reshim --system`.
 
 1. Sign in to Multica and create a token under **Settings → API Token**.
 2. On `nix-ops`, bootstrap the runtime with the workspace slug:
@@ -55,9 +59,10 @@ the one-time bootstrap, it starts automatically on later boots.
   use `just multica logs -f` to follow logs.
 - The runtime PAT renews automatically near expiry. Revocation or a failed
   renewal requires repeating `multica login --token`; then restart the unit.
-- Restart `multica-daemon` after adding another harness so tool discovery runs
-  again. Add tools through `modules.services.multica-runtime.extraPackages`; do
-  not create a second Brew- or Mise-managed toolchain in the runtime home.
+- Restart `multica-daemon` after upgrading or adding a system Mise harness so
+  tool discovery runs again. Add other Nix-managed tools through
+  `modules.services.multica-runtime.extraPackages`; do not create a separate
+  toolchain in the runtime home.
 - Upgrade the CLI through the Nix package and host rebuild. The service uses
   `--no-auto-update`; do not enable a second updater.
 - Every run inherits the daemon account's permissions. Use worktree execution,

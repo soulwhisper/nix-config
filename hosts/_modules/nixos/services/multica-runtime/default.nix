@@ -67,30 +67,34 @@ in
 
       environment = {
         HOME = "/var/lib/multica-runtime";
+        PATH = lib.mkForce "/usr/local/share/mise/shims:${
+          lib.makeBinPath (
+            [
+              cfg.package
+              pkgs.unstable.mise
+              pkgs.git
+              pkgs.bash
+              pkgs.coreutils
+              pkgs.curl
+              pkgs.jq
+              pkgs.gh
+              pkgs.ripgrep
+              pkgs.findutils
+              pkgs.gnugrep
+              pkgs.gnused
+              pkgs.gawk
+              pkgs.gnutar
+              pkgs.gzip
+            ]
+            ++ cfg.extraPackages
+          )
+        }";
         MULTICA_SERVER_URL = cfg.serverUrl;
         MULTICA_DAEMON_DEVICE_NAME = cfg.profile;
         MULTICA_DAEMON_MAX_CONCURRENT_TASKS = toString cfg.maxConcurrentTasks;
+        MULTICA_OMP_PATH = "/usr/local/share/mise/shims/omp";
+        MULTICA_ANTIGRAVITY_PATH = "/usr/local/share/mise/shims/agy";
       };
-
-      path = [
-        cfg.package
-        pkgs.omp
-        pkgs.antigravity-cli
-        pkgs.git
-        pkgs.bash
-        pkgs.coreutils
-        pkgs.curl
-        pkgs.jq
-        pkgs.gh
-        pkgs.ripgrep
-        pkgs.findutils
-        pkgs.gnugrep
-        pkgs.gnused
-        pkgs.gawk
-        pkgs.gnutar
-        pkgs.gzip
-      ]
-      ++ cfg.extraPackages;
 
       serviceConfig = {
         User = "multica";
