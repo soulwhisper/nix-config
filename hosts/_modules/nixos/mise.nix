@@ -10,12 +10,7 @@ let
 in
 {
   options.modules.mise = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      default = true;
-      example = false;
-      description = "Whether to configure system-wide Mise tools.";
-    };
+    enable = lib.mkEnableOption "system-wide Mise tools";
 
     systemTools = lib.mkOption {
       type = lib.types.listOf lib.types.nonEmptyStr;
