@@ -13,6 +13,10 @@ on:
     paths:
       - pkgs/nvfetcher.toml
 
+concurrency:
+  group: update-nvfetcher
+  cancel-in-progress: false
+
 jobs:
   update-nvfetcher:
     runs-on: ubuntu-latest
@@ -25,11 +29,17 @@ jobs:
           extra-args: --prefer-upstream-nix
       - name: Run nvfetcher
         id: run-nvfetcher
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          keyfile=$(mktemp)
+          trap 'rm -f "$keyfile"' EXIT
+          printf '[keys]\ngithub = "%s"\n' "$GH_TOKEN" >"$keyfile"
+
           export LANG=en_US.UTF-8
           export LC_ALL=en_US.UTF-8
           cd pkgs
-          nix-shell -p nvfetcher --command 'nvfetcher -l /tmp/nvfetcher-changes'
+          nix-shell -p nvfetcher --command "nvfetcher -k '$keyfile' -l /tmp/nvfetcher-changes"
           {
             echo 'changes<<EOF'
             cat /tmp/nvfetcher-changes
@@ -97,11 +107,10 @@ jobs:
             renovate/nvfetcher
             automerge
           delete-branch: true
-      - name: automerge
-        id: automerge
-        uses: pascalgn/automerge-action@7961b8b5eec56cc088c140b56d864285eabd3f67 # v0.16.4
+      - name: Enable native auto-merge
+        if: ${{ steps.create-pull-request.outputs.pull-request-number != '' }}
         env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
-          MERGE_LABELS: "automerge,!wip"
-          MERGE_REMOVE_LABELS: "automerge"
-          MERGE_DELETE_BRANCH: "true"
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: >-
+          gh pr merge --auto --squash
+          "${{ steps.create-pull-request.outputs.pull-request-number }}"
