@@ -30,29 +30,86 @@ Before bootstrapping the runtime, install the configured system tools with
 `mise install --system` as described in [Mise system tools](mise.md). The daemon
 executes their `latest` binaries directly and does not require system shims.
 
-1. Sign in to Multica and create a token under **Settings → API Token**.
-2. On `nix-ops`, bootstrap the runtime with the workspace slug:
+### 1. Create the Multica account and workspace
 
-   ```sh
-   just multica bootstrap {workspace}
-   ```
+Open `http://nas.homelab.internal:9401` in a browser and register with an email
+address. When SMTP is not configured, the verification code is printed in the
+backend container log rather than emailed. Complete sign-in and create the
+workspace before creating a token under **Settings → API Token**.
 
-   The recipe securely prompts for the token, selects the workspace, verifies the
-   profile without reading it, and starts the daemon.
+### 2. Configure each harness as the runtime user
 
-3. Check the daemon and the server-side runtime registration:
+Run the interactive harness setup on `nix-ops`:
 
-   ```sh
-   just multica status
-   just multica logs -b
-   ```
+```sh
+just multica harness
+```
 
-   The Multica **Runtimes** page should show `nix-ops` online with the expected
-   OMP and Antigravity runtimes. Create an agent on the appropriate runtime and
-   assign a non-destructive test issue.
+The recipe defaults to OMP and then Antigravity. Complete each tool's own
+provider login and model setup. It executes through `sudo` without a login
+shell, changes to `/var/lib/multica-runtime`, and does not read the operator's
+repository or HOME configuration. Configure one tool explicitly, or bootstrap a
+future harness by command name:
 
-The unit is enabled but remains skipped while the profile file is absent. After
-the one-time bootstrap, it starts automatically on later boots.
+```sh
+just multica harness omp
+just multica harness agy
+just multica harness <command>
+```
+
+OMP stores its independent configuration under
+`/var/lib/multica-runtime/.omp/agent`; Antigravity uses
+`/var/lib/multica-runtime/.config/antigravity`. Do not copy the operator's
+`agent.db`, OAuth databases, session history, device identities, or complete
+HOME directories. Provider credentials belong to the runtime account and must
+be configured separately.
+
+### 3. Verify model discovery
+
+```sh
+just multica models
+```
+
+Both catalogs must be non-empty. An empty catalog means authentication or
+provider setup is incomplete; fix that before creating agents or Mika. Multica
+must also report the models on its **Runtimes** page.
+
+### 4. Connect the runtime
+
+On `nix-ops`, bootstrap the runtime with the workspace slug:
+
+```sh
+just multica bootstrap {workspace}
+```
+
+The recipe securely prompts for the token, selects the workspace, verifies the
+profile without reading it, and starts the daemon. The unit is enabled but
+remains skipped while the profile file is absent; after this one-time bootstrap,
+it starts automatically on later boots.
+
+### 5. Verify the complete path
+
+```sh
+just multica status
+just multica logs -b
+```
+
+The Multica **Runtimes** page should show `nix-ops` online with non-empty OMP and
+Antigravity model catalogs. Create an agent on the appropriate runtime and assign
+a non-destructive test issue.
+
+## Add a harness later
+
+1. Add its Mise backend to `modules.mise.systemTools`, switch the host, then run
+   `mise install --system` and `mise reshim --system` for the new tool.
+2. Add its direct `latest` binary directory to the daemon PATH in
+   `hosts/_modules/nixos/services/multica-runtime/default.nix`, and set the
+   corresponding `MULTICA_<PREFIX>_PATH` when Multica supports one. Do not make
+   the daemon resolve tools through project Mise configuration.
+3. Run `just multica harness <command>` to configure that harness as the
+   `multica` user.
+4. Restart `multica-daemon` and confirm the new runtime and its models appear in
+   Multica.
 
 ## Operations
 

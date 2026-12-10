@@ -48,6 +48,10 @@ mise which rtk
 /usr/local/share/mise/shims/rtk --version
 ```
 
+For Multica-specific harness authentication and model verification, use
+`just multica harness` and `just multica models`; see
+[Multica runtime bootstrap](multica-runtime.md#bootstrap).
+
 ## Upgrade system tools
 
 Refresh individual tools with the same `mise install --system` commands, or use

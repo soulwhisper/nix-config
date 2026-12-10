@@ -21,6 +21,31 @@ bootstrap WORKSPACE:
     sudo test -f /var/lib/multica-runtime/.multica/profiles/{{ PROFILE }}/config.json
     sudo systemctl start "{{ UNIT }}"
 
+[doc('Interactively configure harnesses as multica; defaults to omp and agy')]
+[script]
+harness *TOOLS:
+    tools=({{ if TOOLS == "" { "omp agy" } else { TOOLS } }})
+    daemon_path=$(systemctl show "{{ UNIT }}" --property Environment --value | tr ' ' '\n' | sed -n 's/^PATH=//p')
+    path="/usr/local/share/mise/shims:${daemon_path:-/run/current-system/sw/bin:/usr/local/bin:/usr/bin:/bin}"
+    for tool in "${tools[@]}"; do
+      printf '\n==> Bootstrap %s as multica\n' "$tool"
+      sudo -u multica -H env PATH="$path" sh -c 'cd "$HOME" && exec "$1"' _ "$tool"
+    done
+
+[doc('Show OMP and Antigravity model catalogs as multica')]
+[script]
+models:
+    daemon_path=$(systemctl show "{{ UNIT }}" --property Environment --value | tr ' ' '\n' | sed -n 's/^PATH=//p')
+    path="/usr/local/share/mise/shims:${daemon_path:-/run/current-system/sw/bin:/usr/local/bin:/usr/bin:/bin}"
+    status=0
+    for tool in omp agy; do
+      printf '\n==> %s models\n' "$tool"
+      if ! sudo -u multica -H env PATH="$path" sh -c 'cd "$HOME" && exec "$1" models' _ "$tool"; then
+        status=1
+      fi
+    done
+    exit "$status"
+
 [doc('Start the Multica runtime daemon')]
 [script]
 start:
