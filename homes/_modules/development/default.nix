@@ -30,6 +30,7 @@ in
     programs.mise = {
       enable = true;
       package = pkgs.unstable.mise;
+      mutableSettings = true;
       enableBashIntegration = true;
       enableFishIntegration = true;
       globalConfig = {
@@ -51,6 +52,8 @@ in
           # For post-quantum key rotation; pkgs.age remains for existing SOPS workflows.
           age = "latest";
           prek = "latest";
+        }
+        // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
           "github:can1357/oh-my-pi" = "latest";
           "github:rtk-ai/rtk" = "latest";
         }
