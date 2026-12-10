@@ -4,6 +4,7 @@ set script-interpreter := ['bash', '-euo', 'pipefail']
 set shell := ['bash', '-euo', 'pipefail', '-c']
 
 mod darwin ".justfiles/darwin.just"
+mod multica ".justfiles/multica.just"
 mod nixos ".justfiles/nixos.just"
 
 [private]

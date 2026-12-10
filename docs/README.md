@@ -8,6 +8,8 @@ this directory explains how to operate and reason about it.
 | [architecture.md](architecture.md) | Interactive flake architecture diagram and regeneration notes |
 | [decisions.md](decisions.md) | Rejected/deprecated components and chosen alternatives |
 | [macos-recovery.md](macos-recovery.md) | MacOS post-upgrade recovery |
+| [mise.md](mise.md) | System tool installation, upgrades, user overrides, and migration cleanup |
+| [multica-runtime.md](multica-runtime.md) | Multica runtime bootstrap, PAT lifecycle, and daemon operations |
 | [secrets.md](secrets.md) | SOPS workflow, age-key placement, secret template conventions |
 | [services.md](services.md) | Per-service operational notes and the port registry |
 | [spec-desktop-support.md](spec-desktop-support.md) | Design spec for NixOS desktop support |

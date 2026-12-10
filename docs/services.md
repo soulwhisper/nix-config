@@ -104,6 +104,7 @@ Fixed allocations should not change; ranges group services by function.
 | Port | Service |
 |---|---|
 | 9300 | talos-api |
+| 9400 | multica |
 
 ### Application development (9700–9799)
 
