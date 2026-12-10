@@ -26,8 +26,9 @@ OpenSSH client, personal SSH keys, or SSH agent.
 
 ## Bootstrap
 
-Before bootstrapping the runtime, install the configured system tools and publish
-their shims with `mise install --system` and `mise reshim --system`.
+Before bootstrapping the runtime, install the configured system tools with
+`mise install --system` as described in [Mise system tools](mise.md). The daemon
+executes their `latest` binaries directly and does not require system shims.
 
 1. Sign in to Multica and create a token under **Settings → API Token**.
 2. On `nix-ops`, bootstrap the runtime with the workspace slug:

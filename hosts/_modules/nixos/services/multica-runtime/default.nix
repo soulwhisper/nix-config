@@ -6,6 +6,10 @@
 }:
 let
   cfg = config.modules.services.multica-runtime;
+  miseInstalls = "/usr/local/share/mise/installs";
+  ompDir = "${miseInstalls}/github-can1357-oh-my-pi/latest";
+  antigravityDir = "${miseInstalls}/antigravity-cli/latest";
+  rtkDir = "${miseInstalls}/github-rtk-ai-rtk/latest";
 in
 {
   options.modules.services.multica-runtime = {
@@ -67,7 +71,7 @@ in
 
       environment = {
         HOME = "/var/lib/multica-runtime";
-        PATH = lib.mkForce "/usr/local/share/mise/shims:${
+        PATH = lib.mkForce "${ompDir}:${antigravityDir}:${rtkDir}:${
           lib.makeBinPath (
             [
               cfg.package
@@ -91,8 +95,8 @@ in
         MULTICA_SERVER_URL = cfg.serverUrl;
         MULTICA_DAEMON_DEVICE_NAME = cfg.profile;
         MULTICA_DAEMON_MAX_CONCURRENT_TASKS = toString cfg.maxConcurrentTasks;
-        MULTICA_OMP_PATH = "/usr/local/share/mise/shims/omp";
-        MULTICA_ANTIGRAVITY_PATH = "/usr/local/share/mise/shims/agy";
+        MULTICA_OMP_PATH = "${ompDir}/omp";
+        MULTICA_ANTIGRAVITY_PATH = "${antigravityDir}/agy";
       };
 
       serviceConfig = {
