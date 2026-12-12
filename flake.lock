@@ -93,14 +93,14 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1796719243,
-        "narHash": "sha256-DAvIGKmC5QLYesRq8jNy/gkuBkl+O+XkZoCOc0BXlRo=",
+        "lastModified": 1796952359,
+        "narHash": "sha256-T0oEpR37+kQ6WplZ9SuYYX6PaPf55V12LuNW3aykIrE=",
         "type": "tarball",
-        "url": "https://github.com/NousResearch/hermes-agent/archive/2e0157dd930767521e3f9ed1a7f61a7b59a0576d.tar.gz"
+        "url": "https://github.com/NousResearch/hermes-agent/archive/750c82d8c6ea29fe0d431cd71d4baef86692eb64.tar.gz"
       },
       "original": {
         "type": "tarball",
-        "url": "https://github.com/NousResearch/hermes-agent/archive/2e0157dd930767521e3f9ed1a7f61a7b59a0576d.tar.gz"
+        "url": "https://github.com/NousResearch/hermes-agent/archive/750c82d8c6ea29fe0d431cd71d4baef86692eb64.tar.gz"
       }
     },
     "home-manager": {
