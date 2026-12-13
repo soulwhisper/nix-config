@@ -148,7 +148,7 @@
     },
     "rime-moqi-yinxing": {
         "cargoLock": null,
-        "date": "2026-12-12",
+        "date": "2026-12-13",
         "extract": null,
         "name": "rime-moqi-yinxing",
         "passthru": null,
@@ -160,12 +160,12 @@
             "name": null,
             "owner": "gaboolic",
             "repo": "rime-shuangpin-fuzhuma",
-            "rev": "cfdd12d660d664407e972ebea7f07917944dad53",
-            "sha256": "sha256-GK/CSCgHQ9zFUIMA8XSW6oZg3oAnqa61XEq0oW2Rrgc=",
+            "rev": "579d759b4688fdd974a8b8461ee6a42812ddb77d",
+            "sha256": "sha256-GfEQ9CVCM3eyTwyTYw6444f9RsDDMUvJ2S6jUeQptnQ=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "cfdd12d660d664407e972ebea7f07917944dad53"
+        "version": "579d759b4688fdd974a8b8461ee6a42812ddb77d"
     },
     "talos-api": {
         "cargoLock": null,
