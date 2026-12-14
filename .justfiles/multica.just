@@ -32,6 +32,14 @@ harness *TOOLS:
       sudo -u multica -H env PATH="$path" sh -c 'cd "$HOME" && exec "$1"' _ "$tool"
     done
 
+[doc('Run gh auth as multica; requires a fine-grained PAT')]
+[script]
+github *ARGS:
+    daemon_path=$(systemctl show "{{ UNIT }}" --property Environment --value | tr ' ' '\n' | sed -n 's/^PATH=//p')
+    path="/usr/local/share/mise/shims:${daemon_path:-/run/current-system/sw/bin:/usr/local/bin:/usr/bin:/bin}"
+    printf 'GitHub authentication requires a fine-grained personal access token.\n'
+    sudo -u multica -H env PATH="$path" gh auth {{ ARGS }}
+
 [doc('Show OMP and Antigravity model catalogs as multica')]
 [script]
 models:

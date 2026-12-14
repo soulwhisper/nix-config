@@ -37,6 +37,16 @@ address. When SMTP is not configured, the verification code is printed in the
 backend container log rather than emailed. Complete sign-in and create the
 workspace before creating a token under **Settings → API Token**.
 
+For SMTP delivery, enable authenticated SMTP for the sender and permit
+account/password authentication inside TLS. Multica tries `AUTH PLAIN` first
+and falls back to `AUTH LOGIN` only when the server reports that PLAIN is
+unsupported. `SMTP_USERNAME` must be authorized to send as `SMTP_FROM_EMAIL`;
+use a provider-issued client authorization code instead of the account password
+when required. OAuth2-only providers, including Outlook.com, are not suitable
+SMTP senders. This does not prevent using an Outlook address as the Multica
+login recipient. An SMTP `535` response means rejected credentials or missing
+account or send-as permission, not a TLS compatibility problem.
+
 ### 2. Configure each harness as the runtime user
 
 Run the interactive harness setup on `nix-ops`:
@@ -110,6 +120,19 @@ a non-destructive test issue.
    `multica` user.
 4. Restart `multica-daemon` and confirm the new runtime and its models appear in
    Multica.
+
+## Authenticate GitHub CLI
+
+Run `just multica github login` and provide a fine-grained GitHub personal
+access token when GitHub CLI prompts for it. The recipe prints this requirement
+and passes all arguments to `gh auth` unchanged as the `multica` user. Use
+`just multica github status` to inspect the current authentication state. It
+does not set Git identities or other defaults.
+
+Limit the token to the required repositories and permissions. The authentication
+covers GitHub only; configure Forgejo HTTPS credentials separately. GitHub App
+integration is not used because its OAuth callback and public webhook
+requirements do not fit this LAN-only instance.
 
 ## Operations
 
