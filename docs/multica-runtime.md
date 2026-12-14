@@ -121,24 +121,18 @@ a non-destructive test issue.
 4. Restart `multica-daemon` and confirm the new runtime and its models appear in
    Multica.
 
-## Bootstrap Git and GitHub CLI
+## Authenticate GitHub CLI
 
-Run `just multica gh-bootstrap` before assigning GitHub repository work. This
-is separate from harness and model authentication. It configures GitHub CLI,
-the Git credential helper, and a GitHub noreply commit identity as the `multica`
-user. Use `just multica gh-auth` instead when only refreshing the token.
+Run `just multica github login` and provide a fine-grained GitHub personal
+access token when GitHub CLI prompts for it. The recipe prints this requirement
+and passes all arguments to `gh auth` unchanged as the `multica` user. Use
+`just multica github status` to inspect the current authentication state. It
+does not set Git identities or other defaults.
 
-Both recipes securely prompt for a fine-grained GitHub personal access token
-and never place it in process arguments. Limit the token to the required
-repositories and grant only the permissions the work needs: Issues read/write
-for issue creation, and Contents or Pull requests read/write for corresponding
-code and review operations.
-
-The bootstrap covers GitHub only. Configure Forgejo HTTPS credentials
-separately. GitHub App integration is not used because its OAuth callback and
-public webhook requirements do not fit this LAN-only instance. Agent Git and
-issue operations use the fine-grained token from `gh-bootstrap`; no
-`GITHUB_APP_*` variables are configured.
+Limit the token to the required repositories and permissions. The authentication
+covers GitHub only; configure Forgejo HTTPS credentials separately. GitHub App
+integration is not used because its OAuth callback and public webhook
+requirements do not fit this LAN-only instance.
 
 ## Operations
 

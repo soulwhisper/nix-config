@@ -32,32 +32,13 @@ harness *TOOLS:
       sudo -u multica -H env PATH="$path" sh -c 'cd "$HOME" && exec "$1"' _ "$tool"
     done
 
-[doc('Authenticate GitHub CLI as multica with a fine-grained PAT')]
+[doc('Run gh auth as multica; requires a fine-grained PAT')]
 [script]
-gh-auth:
+github *ARGS:
     daemon_path=$(systemctl show "{{ UNIT }}" --property Environment --value | tr ' ' '\n' | sed -n 's/^PATH=//p')
     path="/usr/local/share/mise/shims:${daemon_path:-/run/current-system/sw/bin:/usr/local/bin:/usr/bin:/bin}"
-    read -rsp 'GitHub fine-grained personal access token: ' token </dev/tty
-    printf '\n'
-    if [[ -z "$token" ]]; then
-      printf 'Token is required\n' >&2
-      exit 1
-    fi
-    printf '%s\n' "$token" | sudo -u multica -H env PATH="$path" GH_PROMPT_DISABLED=1 \
-      gh auth login --hostname github.com --git-protocol https --with-token
-    sudo -u multica -H env PATH="$path" gh auth status --hostname github.com
-
-[doc('Bootstrap GitHub CLI, Git credentials, and identity as multica')]
-[script]
-gh-bootstrap: gh-auth
-    daemon_path=$(systemctl show "{{ UNIT }}" --property Environment --value | tr ' ' '\n' | sed -n 's/^PATH=//p')
-    path="/usr/local/share/mise/shims:${daemon_path:-/run/current-system/sw/bin:/usr/local/bin:/usr/bin:/bin}"
-    sudo -u multica -H env PATH="$path" gh auth setup-git --hostname github.com
-    name=$(sudo -u multica -H env PATH="$path" gh api user --jq 'if .name == null or .name == "" then .login else .name end')
-    email=$(sudo -u multica -H env PATH="$path" gh api user --jq '(.id | tostring) + "+" + .login + "@users.noreply.github.com"')
-    sudo -u multica -H env PATH="$path" git config --global user.name "$name"
-    sudo -u multica -H env PATH="$path" git config --global user.email "$email"
-    sudo -u multica -H env PATH="$path" git config --global --get-regexp '^(user\.|credential\.)'
+    printf 'GitHub authentication requires a fine-grained personal access token.\n'
+    sudo -u multica -H env PATH="$path" gh auth {{ ARGS }}
 
 [doc('Show OMP and Antigravity model catalogs as multica')]
 [script]
