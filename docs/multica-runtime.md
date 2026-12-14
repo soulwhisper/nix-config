@@ -37,13 +37,15 @@ address. When SMTP is not configured, the verification code is printed in the
 backend container log rather than emailed. Complete sign-in and create the
 workspace before creating a token under **Settings → API Token**.
 
-For SMTP delivery, enable authenticated SMTP for the sender and allow plaintext
-password authentication inside TLS. Multica tries `AUTH PLAIN` first and falls
-back to `AUTH LOGIN` only when the server reports that PLAIN is unsupported.
-`SMTP_USERNAME` must be authorized to send as `SMTP_FROM_EMAIL`; use a
-provider-issued client authorization code instead of the account password when
-required. An SMTP `535` response means rejected credentials or missing account
-or send-as permission, not a TLS compatibility problem.
+For SMTP delivery, enable authenticated SMTP for the sender and permit
+account/password authentication inside TLS. Multica tries `AUTH PLAIN` first
+and falls back to `AUTH LOGIN` only when the server reports that PLAIN is
+unsupported. `SMTP_USERNAME` must be authorized to send as `SMTP_FROM_EMAIL`;
+use a provider-issued client authorization code instead of the account password
+when required. OAuth2-only providers, including Outlook.com, are not suitable
+SMTP senders. This does not prevent using an Outlook address as the Multica
+login recipient. An SMTP `535` response means rejected credentials or missing
+account or send-as permission, not a TLS compatibility problem.
 
 ### 2. Configure each harness as the runtime user
 
@@ -133,9 +135,10 @@ for issue creation, and Contents or Pull requests read/write for corresponding
 code and review operations.
 
 The bootstrap covers GitHub only. Configure Forgejo HTTPS credentials
-separately. GitHub App installation under **Settings → Code** is also separate:
-runtime Git credentials let agents perform Git and issue operations, while the
-App supplies Multica's PR integration and optional managed bot identity.
+separately. GitHub App integration is not used because its OAuth callback and
+public webhook requirements do not fit this LAN-only instance. Agent Git and
+issue operations use the fine-grained token from `gh-bootstrap`; no
+`GITHUB_APP_*` variables are configured.
 
 ## Operations
 
