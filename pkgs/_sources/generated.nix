@@ -43,13 +43,13 @@
   };
   inir = {
     pname = "inir";
-    version = "v3.2.0";
+    version = "v3.2.1";
     src = fetchFromGitHub {
       owner = "snowarch";
       repo = "iNiR";
-      rev = "v3.2.0";
+      rev = "v3.2.1";
       fetchSubmodules = false;
-      sha256 = "sha256-exSo+VkTt8DnlRmyyaCttnI+pcTDem90PkpJ7x5q09c=";
+      sha256 = "sha256-Z6S4gM0AZD/+xk2EkqlwgnHqUYwiY0pLrTXyMC/IRqM=";
     };
   };
   kubecolor-catppuccin = {
@@ -77,26 +77,26 @@
   };
   multica-cli = {
     pname = "multica-cli";
-    version = "v0.15.0";
+    version = "v0.15.1";
     src = fetchFromGitHub {
       owner = "multica-ai";
       repo = "multica";
-      rev = "v0.15.0";
+      rev = "v0.15.1";
       fetchSubmodules = false;
-      sha256 = "sha256-yqTgatfDRpaDyZii92sTXIUmXLpLayPuoiKFC8DJEKc=";
+      sha256 = "sha256-ZDgq1W1IneEHQpVHukIk4s1eBzf4lAbTGNjvCTupl+8=";
     };
   };
   rime-moqi-yinxing = {
     pname = "rime-moqi-yinxing";
-    version = "579d759b4688fdd974a8b8461ee6a42812ddb77d";
+    version = "2916dc327334c00688b081a43bfb5d0770a0392d";
     src = fetchFromGitHub {
       owner = "gaboolic";
       repo = "rime-shuangpin-fuzhuma";
-      rev = "579d759b4688fdd974a8b8461ee6a42812ddb77d";
+      rev = "2916dc327334c00688b081a43bfb5d0770a0392d";
       fetchSubmodules = false;
-      sha256 = "sha256-GfEQ9CVCM3eyTwyTYw6444f9RsDDMUvJ2S6jUeQptnQ=";
+      sha256 = "sha256-0iQ54PZcwC0grXN6g5WA8Z4Kskcbfl6XS5hnh2h5GBI=";
     };
-    date = "2026-12-13";
+    date = "2026-12-14";
   };
   talos-api = {
     pname = "talos-api";
