@@ -37,6 +37,14 @@ address. When SMTP is not configured, the verification code is printed in the
 backend container log rather than emailed. Complete sign-in and create the
 workspace before creating a token under **Settings → API Token**.
 
+For SMTP delivery, enable authenticated SMTP for the sender and allow plaintext
+password authentication inside TLS. Multica tries `AUTH PLAIN` first and falls
+back to `AUTH LOGIN` only when the server reports that PLAIN is unsupported.
+`SMTP_USERNAME` must be authorized to send as `SMTP_FROM_EMAIL`; use a
+provider-issued client authorization code instead of the account password when
+required. An SMTP `535` response means rejected credentials or missing account
+or send-as permission, not a TLS compatibility problem.
+
 ### 2. Configure each harness as the runtime user
 
 Run the interactive harness setup on `nix-ops`:
@@ -111,14 +119,23 @@ a non-destructive test issue.
 4. Restart `multica-daemon` and confirm the new runtime and its models appear in
    Multica.
 
-## Authenticate GitHub CLI
+## Bootstrap Git and GitHub CLI
 
-Run `just multica gh-auth` to configure GitHub CLI and Git HTTPS credentials as
-the `multica` user. The recipe securely prompts for a fine-grained GitHub
-personal access token and never places it in process arguments. Limit the token
-to the required repositories and grant only the permissions the work needs:
-Issues read/write for issue creation, and Contents or Pull requests read/write
-for corresponding code and review operations.
+Run `just multica gh-bootstrap` before assigning GitHub repository work. This
+is separate from harness and model authentication. It configures GitHub CLI,
+the Git credential helper, and a GitHub noreply commit identity as the `multica`
+user. Use `just multica gh-auth` instead when only refreshing the token.
+
+Both recipes securely prompt for a fine-grained GitHub personal access token
+and never place it in process arguments. Limit the token to the required
+repositories and grant only the permissions the work needs: Issues read/write
+for issue creation, and Contents or Pull requests read/write for corresponding
+code and review operations.
+
+The bootstrap covers GitHub only. Configure Forgejo HTTPS credentials
+separately. GitHub App installation under **Settings → Code** is also separate:
+runtime Git credentials let agents perform Git and issue operations, while the
+App supplies Multica's PR integration and optional managed bot identity.
 
 ## Operations
 
