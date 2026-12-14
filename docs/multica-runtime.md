@@ -111,6 +111,15 @@ a non-destructive test issue.
 4. Restart `multica-daemon` and confirm the new runtime and its models appear in
    Multica.
 
+## Authenticate GitHub CLI
+
+Run `just multica gh-auth` to configure GitHub CLI and Git HTTPS credentials as
+the `multica` user. The recipe securely prompts for a fine-grained GitHub
+personal access token and never places it in process arguments. Limit the token
+to the required repositories and grant only the permissions the work needs:
+Issues read/write for issue creation, and Contents or Pull requests read/write
+for corresponding code and review operations.
+
 ## Operations
 
 - Use `just multica start`, `stop`, `restart`, or `status` for service control;
