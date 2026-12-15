@@ -77,36 +77,36 @@
   };
   multica-cli = {
     pname = "multica-cli";
-    version = "v0.15.1";
+    version = "v0.16.0";
     src = fetchFromGitHub {
       owner = "multica-ai";
       repo = "multica";
-      rev = "v0.15.1";
+      rev = "v0.16.0";
       fetchSubmodules = false;
-      sha256 = "sha256-ZDgq1W1IneEHQpVHukIk4s1eBzf4lAbTGNjvCTupl+8=";
+      sha256 = "sha256-Lpn6+wLKoyrV2OfhfB9lN0S2liumsNZz0TagPxtxdvo=";
     };
   };
   rime-moqi-yinxing = {
     pname = "rime-moqi-yinxing";
-    version = "2916dc327334c00688b081a43bfb5d0770a0392d";
+    version = "086fe6e82c402af9c67effeabe0fd69e1274d40a";
     src = fetchFromGitHub {
       owner = "gaboolic";
       repo = "rime-shuangpin-fuzhuma";
-      rev = "2916dc327334c00688b081a43bfb5d0770a0392d";
+      rev = "086fe6e82c402af9c67effeabe0fd69e1274d40a";
       fetchSubmodules = false;
-      sha256 = "sha256-0iQ54PZcwC0grXN6g5WA8Z4Kskcbfl6XS5hnh2h5GBI=";
+      sha256 = "sha256-57McXUl0cZN60Sh4Emoh0GpJrDwJTpY6K4Cda2ysc78=";
     };
-    date = "2026-12-14";
+    date = "2026-12-15";
   };
   talos-api = {
     pname = "talos-api";
-    version = "v1.1.4";
+    version = "v1.1.5";
     src = fetchFromGitHub {
       owner = "siderolabs";
       repo = "discovery-service";
-      rev = "v1.1.4";
+      rev = "v1.1.5";
       fetchSubmodules = false;
-      sha256 = "sha256-LfjQU+RKOy5Noe4L9JZyeGFyfJiQw0TH2RAAWhhcEYg=";
+      sha256 = "sha256-6MnqZ6qKj3zSW9bOkS5uKVmAR9ADsZJAJ0cvlti2+sQ=";
     };
   };
 }
