@@ -15,12 +15,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # hermes-agent - native agent package, pinned to the upstream v1.0.4 tag.
+    # hermes-agent - native agent package, pinned to the upstream v1.0.5 tag.
     # Keep upstream's locked nixpkgs: its package carries a patched patchelf
     # that does not apply to the older patchelf in nixos-26.11.
     hermes-agent = {
-      # v1.0.4 tag commit; tarball input keeps CI and local hashes identical.
-      url = "tarball+https://github.com/NousResearch/hermes-agent/archive/3158e0779add50282a6fa69e16e4eb2a26a9a623.tar.gz";
+      # v1.0.5 tag commit; tarball input keeps CI and local hashes identical.
+      url = "tarball+https://github.com/NousResearch/hermes-agent/archive/e84079c39520fd83a678a41cbeaab2c01dc4c114.tar.gz";
       inputs.home-manager.follows = "home-manager";
     };
 
