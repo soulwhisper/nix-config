@@ -160,12 +160,12 @@
             "name": null,
             "owner": "gaboolic",
             "repo": "rime-shuangpin-fuzhuma",
-            "rev": "d96127aeaec822f2adc343e002104c16687d46e5",
-            "sha256": "sha256-tsv3BPUBwPscj+yw0JWUIAPW69xh/5w812fbuXKN7Cg=",
+            "rev": "3ba5ab690c1bfb16d278d78d3116e26e73e366e3",
+            "sha256": "sha256-ZSMS4jlWh2bT5/Q+J6BlHlkrPGtDAh5p5xCIFJDlEy8=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "d96127aeaec822f2adc343e002104c16687d46e5"
+        "version": "3ba5ab690c1bfb16d278d78d3116e26e73e366e3"
     },
     "talos-api": {
         "cargoLock": null,
