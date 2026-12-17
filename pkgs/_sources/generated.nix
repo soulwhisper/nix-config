@@ -88,13 +88,13 @@
   };
   rime-moqi-yinxing = {
     pname = "rime-moqi-yinxing";
-    version = "d96127aeaec822f2adc343e002104c16687d46e5";
+    version = "3ba5ab690c1bfb16d278d78d3116e26e73e366e3";
     src = fetchFromGitHub {
       owner = "gaboolic";
       repo = "rime-shuangpin-fuzhuma";
-      rev = "d96127aeaec822f2adc343e002104c16687d46e5";
+      rev = "3ba5ab690c1bfb16d278d78d3116e26e73e366e3";
       fetchSubmodules = false;
-      sha256 = "sha256-tsv3BPUBwPscj+yw0JWUIAPW69xh/5w812fbuXKN7Cg=";
+      sha256 = "sha256-ZSMS4jlWh2bT5/Q+J6BlHlkrPGtDAh5p5xCIFJDlEy8=";
     };
     date = "2026-12-16";
   };
