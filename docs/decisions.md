@@ -35,6 +35,11 @@ the outcome so the same dead end is not revisited.
   ligatures enabled ([ref](https://gitlab.com/gnachman/iterm2/-/issues/11382#note_1800562701)).
 - Ghostty covers this; adopted as the terminal emulator.
 
+## Rex — removed
+
+- Ghostty and Zellij cover interactive terminal sessions. Multica handles
+  unattended coding tasks without a separate Rex server or Mac client.
+
 ## VSCode via nix-darwin — deprecated
 
 - Profile sync works better; managed installs dropped.
