@@ -31,7 +31,6 @@
             sharedModules = [
               inputs.sops-nix.homeManagerModules.sops
               inputs.catppuccin.homeModules.catppuccin
-              inputs.rex.homeManagerModules.default
             ];
             extraSpecialArgs = {
               inherit inputs hostname system;
