@@ -7,12 +7,12 @@
 }:
 buildPythonPackage {
   pname = "hindsight-client";
-  version = "1.3.2";
+  version = "1.3.3";
   pyproject = true;
 
   src = fetchurl {
-    url = "https://files.pythonhosted.org/packages/19/6c/1a1faf9a95739da69e52b2cff08120e763c42cc0aad7a78ff2cd09907443/hindsight_client-1.3.2.tar.gz";
-    hash = "sha256-r3F9vIV/RyWvGBvbuViZOAPzKMcsItFI80bMcfnOczs=";
+    url = "https://files.pythonhosted.org/packages/58/90/18d43cc5a3cc840ce89538950430e6a70aa88089718349d3454028f8f280/hindsight_client-1.3.3.tar.gz";
+    hash = "sha256-jr6OLlLt/KStxvHzc7kD9USIFEr2I7l69er60NlMtxE=";
   };
 
   build-system = [ hatchling ];
