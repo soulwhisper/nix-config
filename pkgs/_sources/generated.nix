@@ -88,15 +88,15 @@
   };
   rime-moqi-yinxing = {
     pname = "rime-moqi-yinxing";
-    version = "5e74ce398ed36bdae63820ec7bca79473a0863fe";
+    version = "cd5628a0f5d82c4efc5b69ad8e39b2d67cacef6f";
     src = fetchFromGitHub {
       owner = "gaboolic";
       repo = "rime-shuangpin-fuzhuma";
-      rev = "5e74ce398ed36bdae63820ec7bca79473a0863fe";
+      rev = "cd5628a0f5d82c4efc5b69ad8e39b2d67cacef6f";
       fetchSubmodules = false;
-      sha256 = "sha256-aQ/rr9cooj2Yjb3ibffstYuWRv8evAkqH3VM1DxUT+M=";
+      sha256 = "sha256-wvgX1dmiof59B3raGNqS+xKh7lo5ukNCKkbXIMVARLA=";
     };
-    date = "2026-12-18";
+    date = "2026-12-19";
   };
   talos-api = {
     pname = "talos-api";
