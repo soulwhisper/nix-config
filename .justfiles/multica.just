@@ -9,7 +9,13 @@ UNIT := "multica-daemon"
 
 [private]
 default:
-    @just --list
+    @just --list {{module_path()}}
+
+[doc('Install or update system tools: just multica mise update [omp agy rtk]')]
+[arg('ACTION', pattern='update')]
+[positional-arguments]
+mise ACTION *TOOLS:
+    python3 ../scripts/mise_tools.py "$@"
 
 [doc('Bootstrap the nix-ops runtime with a PAT and workspace')]
 [script]

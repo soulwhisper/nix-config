@@ -7,7 +7,7 @@ ROOT_DIR := invocation_directory()
 
 [private]
 default:
-  @just --list
+  @just --list {{module_path()}}
 
 [doc('Build nixos configuration, HOST required')]
 [script]
