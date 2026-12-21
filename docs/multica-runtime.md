@@ -26,9 +26,9 @@ OpenSSH client, personal SSH keys, or SSH agent.
 
 ## Bootstrap
 
-Before bootstrapping the runtime, install the configured system tools with
-`mise install --system` as described in [Mise system tools](mise.md). The daemon
-executes their `latest` binaries directly and does not require system shims.
+Before bootstrapping the runtime, run `just multica mise update` as your normal
+user to install the [Mise system tools](mise.md). The daemon executes their
+`latest` binaries directly and does not require system shims.
 
 ### 1. Create the Multica account and workspace
 
@@ -111,7 +111,7 @@ a non-destructive test issue.
 ## Add a harness later
 
 1. Add its Mise backend to `modules.mise.systemTools`, switch the host, then run
-   `mise install --system` and `mise reshim --system` for the new tool.
+   `just multica mise update {tool}` with its configured backend name.
 2. Add its direct `latest` binary directory to the daemon PATH in
    `hosts/_modules/nixos/services/multica-runtime/default.nix`, and set the
    corresponding `MULTICA_<PREFIX>_PATH` when Multica supports one. Do not make
@@ -140,10 +140,12 @@ requirements do not fit this LAN-only instance.
   use `just multica logs -f` to follow logs.
 - The runtime PAT renews automatically near expiry. Revocation or a failed
   renewal requires repeating `multica login --token`; then restart the unit.
-- Restart `multica-daemon` after upgrading or adding a system Mise harness so
-  tool discovery runs again. Add other Nix-managed tools through
-  `modules.services.multica-runtime.extraPackages`; do not create a separate
-  toolchain in the runtime home.
+- Run `just multica mise update` for all system tools or, for example,
+  `just multica mise update omp agy` for both harnesses. The recipe does not
+  restart the daemon. After a harness changes, run `just multica restart` when
+  idle, then check `just multica status` and `just multica models`.
+- Add other Nix-managed tools through `modules.services.multica-runtime.extraPackages`;
+  do not create a separate toolchain in the runtime home.
 - Upgrade the CLI through the Nix package and host rebuild. The service uses
   `--no-auto-update`; do not enable a second updater.
 - Every run inherits the daemon account's permissions. Use worktree execution,

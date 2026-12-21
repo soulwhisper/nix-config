@@ -26,7 +26,7 @@ cleanup:
   sudo nix-collect-garbage --delete-older-than 7d
   nix-collect-garbage --delete-older-than 7d
 
-[doc('Bootstrap dev environment: mise up, rtk init')]
+[doc('Bootstrap dev environment: upgrade user tools and initialize rtk')]
 [script]
 bootstrap:
   #!/usr/bin/env bash
@@ -42,7 +42,14 @@ bootstrap:
 
   # ---- 2. install/update mise tools ----
   echo ":: mise up"
-  mise up
+  if [[ {{os()}} == linux && -f "${MISE_SYSTEM_CONFIG_DIR:-/etc/mise}/config.toml" ]]; then
+    echo "System tools are managed separately: just multica mise update"
+    python3 scripts/mise_tools.py bootstrap
+    # Don't let mise x install missing system tools into the user's home.
+    export MISE_EXEC_AUTO_INSTALL=false
+  else
+    mise up
+  fi
   echo ""
 
   # ---- 3. init rtk ----

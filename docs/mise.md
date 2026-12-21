@@ -11,22 +11,26 @@ set is:
 - `github:can1357/oh-my-pi`
 - `github:rtk-ai/rtk`
 
-On NixOS, Home Manager leaves these tools to the system installation. Darwin
-keeps them in the user configuration. On both platforms,
-`programs.mise.mutableSettings` allows separate user-level tools and test
-versions.
+On NixOS, `just bootstrap` excludes system tools from `mise up` and does not
+auto-install them during `mise x`. Install them first so RTK and OMP are
+available. Darwin continues to use `mise up` for the user configuration.
+On both platforms, `programs.mise.mutableSettings` allows separate user-level
+tools and test versions.
 
 ## Install system tools
 
-Apply the NixOS configuration first, then run each installation separately as
-the normal user. Separate invocations avoid concurrent sudo publish steps.
+Apply the NixOS configuration first, then run as your normal user:
 
 ```sh
-mise install --system 'github:can1357/oh-my-pi@latest'
-mise install --system 'antigravity-cli@latest'
-mise install --system 'github:rtk-ai/rtk@latest'
-mise reshim --system
+just multica mise update
 ```
+
+The recipe reads `[tools]` from `/etc/mise/config.toml`. It resolves each
+latest release and runs `mise install --system '{tool}@{version}'` separately
+for each missing version to avoid concurrent sudo prompts. A matching copy in
+your home does not count as a system install. The recipe leaves user installs
+and shims alone, refreshes system shims once after changes (even on partial
+success), and verifies the system `latest` links.
 
 Mise downloads and verifies each tool as the user, then invokes sudo to publish
 it under `/usr/local/share/mise`. Do not run the whole installer with `sudo`;
@@ -54,13 +58,23 @@ For Multica-specific harness authentication and model verification, use
 
 ## Upgrade system tools
 
-Refresh individual tools with the same `mise install --system` commands, or use
-`mise upgrade` after reviewing the selected versions. Mise keeps system installs
-in the system directory.
+Run `just multica mise update` again for all system tools, or select tools by
+command name (`omp`, `agy`, `rtk`) or exact key from `[tools]`:
 
-Restart `multica-daemon` after upgrading a harness so Multica repeats version
-and model discovery. The daemon's `--no-auto-update` applies to the Multica CLI,
-not to these separately managed tools.
+```sh
+just multica mise update omp
+just multica mise update agy github:rtk-ai/rtk
+```
+
+Unknown names stop the run before any installation. Repeated names and aliases
+are processed once, and tools already at the latest system version are skipped.
+A failed update does not stop the remaining tools, but the recipe exits nonzero.
+If refreshing shims failed, retry `mise reshim --system`.
+
+The recipe never restarts services. On a running Multica host, use
+`just multica restart` when idle after upgrading a harness so Multica repeats
+version and model discovery. The daemon's `--no-auto-update` applies to the
+Multica CLI, not to these separately managed tools.
 
 ## Test a user-level version
 
