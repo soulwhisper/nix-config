@@ -96,6 +96,7 @@ jobs:
           fi
 
       - name: Build new ${{ matrix.system }} system
+        id: build
         run: |
           set -o pipefail
           ${{ runner.os == 'macOS' && 'sudo ' || '' }}$(which nix) build \
@@ -108,22 +109,29 @@ jobs:
              > >(tee stdout.log) 2> >(tee /tmp/nix-build-err.log >&2) | cachix push soulwhisper
 
       - name: Show drv failure details
-        if: failure()
+        if: failure() && steps.build.outcome == 'failure'
         run: |
-          failed_drv_t1=$(grep "For full logs" /tmp/nix-build-err.log | grep -oE '/nix/store/[a-z0-9]{32}-[^ ]+\.drv' | head -n1)
-          failed_drv_t2=$(grep "failed to build" /tmp/nix-build-err.log | grep -oE '/nix/store/[a-z0-9]{32}-[^ ]+\.drv' | head -n1)
           echo "Last 100 lines of error log:"
           tail -n 100 /tmp/nix-build-err.log
-          if [ -n "$failed_drv_t1" ]; then
-            echo "Showing logs for $failed_drv_t1"
-            ${{ runner.os == 'macOS' && 'sudo ' || '' }}$(which nix) log "$failed_drv_t1"
-          elif [ -n "$failed_drv_t2" ]; then
-            echo "Showing logs for $failed_drv_t2"
-            ${{ runner.os == 'macOS' && 'sudo ' || '' }}$(which nix) log "$failed_drv_t2"
+          # Prefer Nix's log hint (sometimes on its own line) over dependent failures.
+          failed_drv=$(awk '
+            match($0, /\/nix\/store\/[a-z0-9]{32}-[^[:space:]]+\.drv/) {
+              if (/For full logs|nix log /) {
+                drv = substr($0, RSTART, RLENGTH)
+                exit
+              }
+              if (!drv && /Cannot build|failed to build|builder for .* failed/) {
+                drv = substr($0, RSTART, RLENGTH)
+              }
+            }
+            END { print drv }
+          ' /tmp/nix-build-err.log)
+          if [ -n "$failed_drv" ]; then
+            echo "Showing logs for $failed_drv"
+            ${{ runner.os == 'macOS' && 'sudo ' || '' }}$(which nix) log "$failed_drv"
           else
             echo "No derivation files found in error log."
           fi
-          exit 1
 
       - name: Diff profile
         id: diff
@@ -154,11 +162,15 @@ jobs:
             <pre> ${{ steps.diff.outputs.diff }} </pre>
 
   matrix-status:
-    if: ${{ !cancelled() }}
+    if: ${{ always() }}
     needs:
       - nix-build
     runs-on: ubuntu-latest
+    permissions: {}
     steps:
       - name: Check build matrix status
-        if: ${{ needs.nix-build.result == 'failure' }}
-        run: exit 1
+        env:
+          MATRIX_RESULT: ${{ needs.nix-build.result }}
+        run: |
+          echo "Nix build matrix: $MATRIX_RESULT"
+          test "$MATRIX_RESULT" = success
