@@ -25,7 +25,10 @@ pkgs.buildGoModule rec {
   '';
 
   nativeBuildInputs = [ pkgs.installShellFiles ];
-  nativeCheckInputs = [ pkgs.procps ];
+  nativeCheckInputs = [
+    pkgs.gitMinimal
+    pkgs.procps
+  ];
 
   postInstall = ''
     installShellCompletion --cmd multica \
