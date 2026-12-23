@@ -1,0 +1,92 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+# yamllint disable rule:truthy
+name: Retry Nix runner failures
+
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch: {}
+
+permissions: {}
+
+concurrency:
+  group: retry-nix-build
+  cancel-in-progress: false
+
+jobs:
+  retry:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      checks: read
+      pull-requests: read
+    steps:
+      # This privileged workflow reads GitHub metadata only, never PR code or artifacts.
+      - name: Retry failed jobs once if all affected builds lost their runner or timed out
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import json
+          import os
+          import subprocess
+          from datetime import datetime, timedelta, timezone
+
+          repository = os.environ["GITHUB_REPOSITORY"]
+          repo = f"repos/{repository}"
+          cutoff = datetime.now(timezone.utc) - timedelta(days=1)
+
+          def get(path, *flags):
+              return json.loads(subprocess.check_output(["gh", "api", path, *flags]))
+
+          def retryable(job):
+              if not job["name"].startswith("nix-build ("):
+                  return False
+              if job["conclusion"] == "timed_out":
+                  return not any(step["conclusion"] == "failure" for step in job["steps"])
+              if job["conclusion"] not in ("cancelled", "failure") or job["runner_id"] or job["steps"]:
+                  return False
+              # A manual cancellation while queued also has no runner and no steps.
+              return any(
+                  note["annotation_level"] == "failure"
+                  and "not acquired by Runner of type hosted" in note["message"]
+                  for note in get(f"{repo}/check-runs/{job['id']}/annotations")
+              )
+
+          def retry(number, sha):
+              runs = get(f"{repo}/actions/workflows/nix-build.yaml/runs?event=pull_request&head_sha={sha}&per_page=1")
+              if not runs["workflow_runs"]:
+                  return
+              source = runs["workflow_runs"][0]
+              if (source["run_attempt"] != 1 or source["status"] != "completed"
+                      or source["conclusion"] not in ("failure", "cancelled", "timed_out")
+                      or datetime.fromisoformat(source["updated_at"]) < cutoff
+                      or not any(pr["number"] == number for pr in source["pull_requests"])):
+                  return
+
+              run = f"{repo}/actions/runs/{source['id']}"
+              jobs = get(f"{run}/attempts/1/jobs")["jobs"]
+              failed = [job for job in jobs if job["name"] != "matrix-status" and job["conclusion"] != "success"]
+              if not failed or not all(map(retryable, failed)):
+                  print(f"PR #{number}: not an isolated hosted-runner failure.")
+                  return
+
+              # Recheck the head and attempt in case a push or manual rerun won the race.
+              pr = get(f"{repo}/pulls/{number}")
+              if pr["state"] != "open" or pr["head"]["sha"] != sha:
+                  return
+              current = get(run)
+              if current["status"] != "completed" or current["run_attempt"] != 1:
+                  return
+
+              print(f"PR #{number}: retrying {len(failed)} Nix build(s) and dependent checks once.")
+              subprocess.run(["gh", "api", "--method", "POST", f"{run}/rerun-failed-jobs"], check=True)
+
+          for page in get(f"{repo}/pulls?state=open&per_page=100", "--paginate", "--slurp"):
+              for pr in page:
+                  head = pr["head"]
+                  if head["repo"] and head["repo"]["full_name"] == repository:
+                      retry(pr["number"], head["sha"])
