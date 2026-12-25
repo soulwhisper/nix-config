@@ -77,26 +77,26 @@
   };
   multica-cli = {
     pname = "multica-cli";
-    version = "v0.17.2";
+    version = "v0.17.3";
     src = fetchFromGitHub {
       owner = "multica-ai";
       repo = "multica";
-      rev = "v0.17.2";
+      rev = "v0.17.3";
       fetchSubmodules = false;
-      sha256 = "sha256-vIf9S3qZvrt+KuAb3U3t3hLSc0zTosyi5EWpw3fcAEk=";
+      sha256 = "sha256-EOL2NhdnylD5NtEXl+ZAPMV1PZ2siVC7tWIs6SOUc74=";
     };
   };
   rime-moqi-yinxing = {
     pname = "rime-moqi-yinxing";
-    version = "0dcbd4f184f34eaafe627c3fa6bc142eddab6d35";
+    version = "024028b104a7775bab59cd6791f48b2850779537";
     src = fetchFromGitHub {
       owner = "gaboolic";
       repo = "rime-shuangpin-fuzhuma";
-      rev = "0dcbd4f184f34eaafe627c3fa6bc142eddab6d35";
+      rev = "024028b104a7775bab59cd6791f48b2850779537";
       fetchSubmodules = false;
-      sha256 = "sha256-s6TkIS4pV8Ta3QI4w5CGsOPQs2miGwINgQZCF7L7MHs=";
+      sha256 = "sha256-3xUaN6v2F/CRXrR/RG6j05Y89yUAB+Y/2Awp9odB14E=";
     };
-    date = "2026-12-23";
+    date = "2026-12-24";
   };
   talos-api = {
     pname = "talos-api";
