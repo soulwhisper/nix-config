@@ -139,16 +139,16 @@
             "name": null,
             "owner": "multica-ai",
             "repo": "multica",
-            "rev": "v0.17.3",
-            "sha256": "sha256-EOL2NhdnylD5NtEXl+ZAPMV1PZ2siVC7tWIs6SOUc74=",
+            "rev": "v0.17.4",
+            "sha256": "sha256-XUaXer/MY9lVzkst0tEwsWedBUKmKIeFV686+TVd1zw=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "v0.17.3"
+        "version": "v0.17.4"
     },
     "rime-moqi-yinxing": {
         "cargoLock": null,
-        "date": "2026-12-24",
+        "date": "2026-12-25",
         "extract": null,
         "name": "rime-moqi-yinxing",
         "passthru": null,
@@ -160,12 +160,12 @@
             "name": null,
             "owner": "gaboolic",
             "repo": "rime-shuangpin-fuzhuma",
-            "rev": "024028b104a7775bab59cd6791f48b2850779537",
-            "sha256": "sha256-3xUaN6v2F/CRXrR/RG6j05Y89yUAB+Y/2Awp9odB14E=",
+            "rev": "22f25b6de72ad5b0279657e7d144e4f0161b27a2",
+            "sha256": "sha256-lko9UBEOdqMl7ykNJrRY/AB1SaW4JwFEQa0vyvC9ht0=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "024028b104a7775bab59cd6791f48b2850779537"
+        "version": "22f25b6de72ad5b0279657e7d144e4f0161b27a2"
     },
     "talos-api": {
         "cargoLock": null,
