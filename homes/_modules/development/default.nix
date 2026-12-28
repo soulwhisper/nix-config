@@ -48,8 +48,9 @@ in
           ];
         };
         tools = {
-          # For post-quantum key rotation; pkgs.age remains for existing SOPS workflows.
-          age = "latest";
+          # Track newer releases for testing and migrations alongside the Nix packages.
+          age = "latest"; # Post-quantum key rotation; SOPS still uses pkgs.age.
+          prek = "latest";
         }
         // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
           "github:can1357/oh-my-pi" = "latest";

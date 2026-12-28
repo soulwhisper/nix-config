@@ -16,8 +16,11 @@ auto-install them during `mise x`. Install them first so RTK and OMP are
 available. Darwin continues to use `mise up` for the user configuration.
 On both platforms, `programs.mise.mutableSettings` allows separate user-level
 tools and test versions.
-Nix provides `just` and `prek` directly. If an existing Mise installation
-shadows them, check `type -a just prek` and review local version overrides.
+
+`soulwhisper` intentionally tracks `age` and `prek` at `latest` in Mise to
+test newer releases and prepare migrations. Nix still provides `age` for SOPS
+and a shared `prek` for the user and agents. Use `type -a age prek` to check
+which versions your shell selects.
 
 ## DSH Web
 
