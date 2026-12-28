@@ -17,10 +17,9 @@ available. Darwin continues to use `mise up` for the user configuration.
 On both platforms, `programs.mise.mutableSettings` allows separate user-level
 tools and test versions.
 
-`soulwhisper` intentionally tracks `age` and `prek` at `latest` in Mise to
-test newer releases and prepare migrations. Nix still provides `age` for SOPS
-and a shared `prek` for the user and agents. Use `type -a age prek` to check
-which versions your shell selects.
+Nix provides `age` and `age-keygen` for key rotation. `soulwhisper` tracks
+`prek` at `latest` in Mise to test releases ahead of the shared Nix package.
+Use `type -a prek` to check which executable your shell selects.
 
 ## DSH Web
 

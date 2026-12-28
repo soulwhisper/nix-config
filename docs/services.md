@@ -10,7 +10,7 @@ Module sources live in `hosts/_modules/nixos/services/`.
   `curl`, `jq`, `yq` (Go), `rg`, `fd`, `python3`, `uv`, `just` and `prek`,
   plus `difft` (Difftastic) and `gitleaks` for review. This shares commands,
   not credentials, shell aliases or access to the host Nix daemon.
-  The user's [Mise test versions](mise.md) do not change the service PATHs.
+  The user's [Mise version of `prek`](mise.md) does not change the service PATHs.
 
 ## SmartX agent
 

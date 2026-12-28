@@ -48,8 +48,7 @@ in
           ];
         };
         tools = {
-          # Track newer releases for testing and migrations alongside the Nix packages.
-          age = "latest"; # Post-quantum key rotation; SOPS still uses pkgs.age.
+          # Test prek 0.6.2 until the shared nixpkgs-unstable input catches up.
           prek = "latest";
         }
         // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
