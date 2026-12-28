@@ -77,14 +77,16 @@ let
           ''
         ];
         environment = {
+          # The service UID cannot probe the image user's private /home/node.
+          DSH_LEGACY_HOME = "/data/dsh";
           DSH_PUBLIC_URL = "https://${domain}";
           DSH_TRUSTED_HOSTS = domain;
           DSH_FORWARD_AUTH_HEADER = "X-Dsh-User";
-          DSH_FORWARD_AUTH_ALLOWED_SUBJECTS = cfg.username;
+          DSH_FORWARD_AUTH_ALLOWED_SUBJECTS = name;
         };
         capabilities.ALL = false;
         extraOptions = [
-          "--userns=keep-id:uid=1000,gid=1000"
+          "--userns=keep-id"
           "--read-only"
           "--security-opt=no-new-privileges"
           "--health-on-failure=kill"
@@ -95,7 +97,7 @@ let
         extraConfig = ''
           import security_headers
           basic_auth {
-            ${cfg.username} {$DSH_PASSWORD_HASH}
+            ${name} {$DSH_PASSWORD_HASH}
           }
           reverse_proxy 127.0.0.1:${toString port} {
             header_up -Authorization
@@ -109,10 +111,6 @@ in
   options.modules.services.dsh = {
     enable = lib.mkEnableOption "DSH Web and Tavern";
     authFile = lib.mkOption { type = lib.types.path; };
-    username = lib.mkOption {
-      type = lib.types.strMatching "[A-Za-z0-9._+-]+";
-      default = "soulwhisper";
-    };
     web.domain = lib.mkOption {
       type = lib.types.str;
       default = "dsh.noirprime.com";

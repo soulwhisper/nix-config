@@ -50,14 +50,15 @@ Cloudflare DNS-01 issues certificates; address records are managed separately.
 
 On `nix-ops`, Caddy serves `https://dsh.noirprime.com` and
 `https://tavern.noirprime.com` on TCP 443. Point internal DNS at the host.
-Use `soulwhisper` and the host's `apps/default/auth` password. Caddy receives
-a runtime bcrypt hash, removes `Authorization` and replaces `X-Dsh-User` on
-every request and WebSocket upgrade. Each instance has one shared owner.
+Sign in as `dsh-web` for Web or `dsh-tavern` for Tavern with the host's
+`apps/default/auth` password. Caddy receives a runtime bcrypt hash, removes
+`Authorization` and replaces `X-Dsh-User` on every request and WebSocket
+upgrade. Each instance accepts only its own username.
 
-`podman-dsh-web` and `podman-dsh-tavern` run rootless as `dsh-web` and
-`dsh-tavern`, with private state under `/var/lib/dsh/web` and
-`/var/lib/dsh/tavern`. Podman maps host ports 9803 and 9804 respectively to
-container port 3080. Keep both host ports closed in the firewall. Only Caddy
+Each rootless container and its subprocesses keep the UID and GID of its
+dedicated service account. Web stores its state in `/var/lib/dsh/web` and
+publishes `9803:3080`. Tavern uses `/var/lib/dsh/tavern` and `9804:3080`.
+Keep both host ports closed in the firewall. Only Caddy
 may connect locally; other users must not be able to supply a trusted identity
 header. Neither container receives host secrets, model credentials or the
 Podman socket.
