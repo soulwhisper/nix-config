@@ -40,6 +40,27 @@ Module sources live in `hosts/_modules/nixos/services/`.
 - Run `netbox-manage migrate` after enabling/disabling plugins and after upgrades.
 - Create the admin account with `netbox-manage createsuperuser`.
 
+## DSH Web and Tavern
+
+On `nix-ops`, Caddy serves `https://dsh.noirprime.com` and
+`https://tavern.noirprime.com` on TCP 443. Point internal DNS at the host;
+Cloudflare DNS-01 is for certificate issuance, not address publication.
+Use `soulwhisper` and the host's `apps/default/auth` password. Caddy receives
+a runtime bcrypt hash, removes `Authorization` and replaces `X-Dsh-User` on
+every request and WebSocket upgrade. Each instance has one shared owner.
+
+`podman-dsh-web` and `podman-dsh-tavern` use separate private bridges, service
+accounts and state roots `/var/lib/dsh/web` and `/var/lib/dsh/tavern`.
+Port 3080 is private to each bridge; only Caddy may connect from the host.
+Do not publish it or widen the trusted peer to the LAN. The services do not
+receive the host's secrets, model credentials or Podman socket.
+
+Before upgrading, stop the instance and snapshot its `data` and `workspace`
+directories together. `cache`, `logs` and `backups` are not a recovery set.
+Use the tested image digest; do not enable auto-update. To downgrade after a
+storage migration, restore matching data and image together. A system
+generation rollback alone does not revert application state.
+
 ## Proxy stacks
 
 - `mosdns + sing-box`: best general-purpose stack, especially SOCKS5.

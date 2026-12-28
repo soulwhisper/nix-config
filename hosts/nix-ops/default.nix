@@ -26,6 +26,11 @@
 
         # : Networking
         mihomo.enable = lib.mkForce false;
+        caddy = {
+          enable = true;
+          httpsProxyOnly = true;
+          authFile = config.sops.secrets."networking/cloudflare/auth".path;
+        };
 
         # : Monitoring
         scrutiny.enable = false;
@@ -40,6 +45,19 @@
 
         # : Agents
         multica-runtime.enable = true;
+        dsh = {
+          enable = true;
+          username = "soulwhisper";
+          passwordFile = config.sops.secrets."apps/default/auth".path;
+          web = {
+            domain = "dsh.noirprime.com";
+            image = "ghcr.io/soulwhisper/dsh-web:0.4.0-rc.1-r1";
+          };
+          tavern = {
+            domain = "tavern.noirprime.com";
+            image = "ghcr.io/soulwhisper/dsh-tavern:3.7-preview.98203e50";
+          };
+        };
         hermes-agent = {
           enable = true;
           authFile = config.sops.secrets."apps/default/auth".path;

@@ -10,9 +10,13 @@
 
       # services enabled by optional modules
       secrets = {
+        "networking/cloudflare/auth".restartUnits = [ "caddy.service" ];
         "apps/default/auth" = {
           owner = config.users.users.hermes.name;
-          restartUnits = [ "hermes-gateway.service" ];
+          restartUnits = [
+            "hermes-gateway.service"
+            "dsh-password.service"
+          ];
         };
         "apps/hermes/env" = {
           owner = config.users.users.hermes.name;
