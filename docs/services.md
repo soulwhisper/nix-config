@@ -50,18 +50,20 @@ Cloudflare DNS-01 issues certificates; address records are managed separately.
 
 On `nix-ops`, Caddy serves `https://dsh.noirprime.com` and
 `https://tavern.noirprime.com` on TCP 443. Point internal DNS at the host.
-Sign in as `dsh-web` for Web or `dsh-tavern` for Tavern with the host's
-`apps/default/auth` password. Caddy receives a runtime bcrypt hash, removes
-`Authorization` and replaces `X-Dsh-User` on every request and WebSocket
-upgrade. Each instance accepts only its own username.
+Sign in to either site as `admin` with the host's `apps/default/auth`
+password. Caddy receives a runtime bcrypt hash, removes `Authorization` and
+replaces `X-Dsh-User` on every request and WebSocket upgrade.
 
-Each rootless container and its subprocesses keep the UID and GID of its
-dedicated service account. Web stores its state in `/var/lib/dsh/web` and
-publishes `9803:3080`. Tavern uses `/var/lib/dsh/tavern` and `9804:3080`.
-Keep both host ports closed in the firewall. Only Caddy
-may connect locally; other users must not be able to supply a trusted identity
-header. Neither container receives host secrets, model credentials or the
-Podman socket.
+Web publishes `9803:3080` and Tavern publishes `9804:3080`. Keep both host
+ports closed in the firewall. The backends trust all proxy addresses for
+local debugging. Any process that can reach a backend can assert the `admin`
+identity without the Caddy password.
+
+Both rootless containers run as `dsh` (UID/GID `2000:2000`), a locked account
+with no home directory, shell login or SSH access. Web mounts the contents of
+`/var/lib/dsh/web` and Tavern mounts the contents of `/var/lib/dsh/tavern`.
+Keep only the managed directories under each mount root. The containers see
+separate files, but the shared host account can access both trees.
 
 Use **Add workspace** to register `/workspace` in each instance. Agents and
 their subprocesses can create, edit and run project files there. Keep
@@ -148,5 +150,5 @@ Fixed allocations should not change; ranges group services by function.
 |---|---|
 | 9801 | unifi-server |
 | 9802 | netbox |
-| 9803 | DSH Web (Caddy upstream) |
-| 9804 | DSH Tavern (Caddy upstream) |
+| 9803 | DSH Web (Caddy upstream and local debugging) |
+| 9804 | DSH Tavern (Caddy upstream and local debugging) |

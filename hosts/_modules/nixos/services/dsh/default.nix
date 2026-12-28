@@ -6,73 +6,61 @@
 }:
 let
   cfg = config.modules.services.dsh;
+  uid = 2000;
+  login = "admin";
+  podmanEnv = {
+    XDG_CONFIG_HOME = "/var/lib/dsh/podman/config";
+    XDG_DATA_HOME = "/var/lib/dsh/podman";
+  };
   profiles = {
     web = {
-      uid = 880;
       port = 9803;
       image = "ghcr.io/soulwhisper/dsh-web@sha256:c2592b402977a06ece95ca19fe0c382027ef7b45219caf8828feafb14222b406";
     };
     tavern = {
-      uid = 881;
       port = 9804;
       image = "ghcr.io/soulwhisper/dsh-tavern@sha256:e97ee4809e82ca0e8c5716772d217a713f5b5d9d78214e3e88181432bb5d6d4d";
     };
   };
-  ports = lib.concatMapStringsSep ", " (p: toString p.port) (lib.attrValues profiles);
   mkProfile =
     profile:
-    {
-      uid,
-      port,
-      image,
-    }:
+    { port, image }:
     let
       name = "dsh-${profile}";
       state = "/var/lib/dsh/${profile}";
-      mounts = [
+      inherit (cfg.${profile}) domain;
+    in
+    {
+      # Only root can add entries to the mount glob.
+      systemd.tmpfiles.rules = [
+        "d ${state} 0750 root dsh - -"
+      ]
+      ++ map (dir: "d ${state}/${dir} 0700 dsh dsh - -") [
         "data"
         "workspace"
         "cache"
         "logs"
         "backups"
       ];
-      inherit (cfg.${profile}) domain;
-    in
-    {
-      users.groups.${name}.gid = uid;
-      users.users.${name} = {
-        inherit uid;
-        group = name;
-        isSystemUser = true;
-        home = state;
-        autoSubUidGidRange = true;
-        linger = true;
-      };
-      systemd.tmpfiles.rules = map (path: "d ${path} 0700 ${name} ${name} - -") (
-        [ state ] ++ map (mount: "${state}/${mount}") mounts
-      );
 
       systemd.services."podman-${name}" = {
-        after = [ "nftables.service" ];
-        bindsTo = [ "nftables.service" ];
+        environment = podmanEnv;
         serviceConfig.RestartSec = 10;
       };
       virtualisation.oci-containers.containers.${name} = {
         inherit image;
         podman = {
-          user = name;
+          user = "dsh";
           sdnotify = "healthy";
         };
         ports = [ "${toString port}:3080" ];
-        volumes = map (mount: "${state}/${mount}:/${mount}") mounts;
-        # DSH requires a concrete IP. Rootless local forwards arrive from
-        # the container's own address, not the browser's forwarded IP.
+        # The release requires a concrete listener address.
         entrypoint = "/bin/sh";
         cmd = [
           "-ec"
           ''
             DSH_HOST=$(hostname -i)
-            export DSH_HOST DSH_FORWARD_AUTH_TRUSTED_PROXY_CIDRS="$DSH_HOST/32"
+            export DSH_HOST
             exec /usr/bin/tini -- /opt/dsh/scripts/entrypoint.sh
           ''
         ];
@@ -82,11 +70,13 @@ let
           DSH_PUBLIC_URL = "https://${domain}";
           DSH_TRUSTED_HOSTS = domain;
           DSH_FORWARD_AUTH_HEADER = "X-Dsh-User";
-          DSH_FORWARD_AUTH_ALLOWED_SUBJECTS = name;
+          DSH_FORWARD_AUTH_ALLOWED_SUBJECTS = login;
+          DSH_FORWARD_AUTH_TRUSTED_PROXY_CIDRS = "0.0.0.0/0,::/0";
         };
         capabilities.ALL = false;
         extraOptions = [
           "--userns=keep-id"
+          "--mount=type=glob,src=${state}/*,dst=/"
           "--read-only"
           "--security-opt=no-new-privileges"
           "--health-on-failure=kill"
@@ -97,7 +87,7 @@ let
         extraConfig = ''
           import security_headers
           basic_auth {
-            ${name} {$DSH_PASSWORD_HASH}
+            ${login} {$DSH_PASSWORD_HASH}
           }
           reverse_proxy 127.0.0.1:${toString port} {
             header_up -Authorization
@@ -128,24 +118,32 @@ in
           modules.services.podman.enable = true;
           assertions = [
             {
-              assertion =
-                config.modules.services.caddy.enable
-                && config.networking.firewall.enable
-                && config.networking.nftables.enable;
-              message = "DSH requires Caddy and the nftables firewall to restrict backend access.";
+              assertion = config.modules.services.caddy.enable && config.networking.firewall.enable;
+              message = "DSH requires Caddy and the host firewall to keep backend ports private.";
             }
           ];
-          systemd.tmpfiles.rules = [ "d /var/lib/dsh 0711 root root - -" ];
 
-          # Loopback alone does not authenticate the sender of X-Dsh-User.
-          networking.nftables.tables.dsh = {
-            family = "inet";
-            content = ''
-              chain output {
-                type filter hook output priority filter; policy accept;
-                oifname "lo" tcp dport { ${ports} } meta skuid != ${toString config.ids.uids.caddy} reject with tcp reset
-              }
-            '';
+          users.groups.dsh.gid = uid;
+          users.users.dsh = {
+            inherit uid;
+            group = "dsh";
+            isNormalUser = true;
+            createHome = false;
+            home = "/var/empty";
+            shell = "${pkgs.shadow}/bin/nologin";
+            hashedPassword = "!";
+            linger = true;
+          };
+          services.openssh.settings.DenyUsers = [ "dsh" ];
+          systemd.tmpfiles.rules = [
+            "d /var/lib/dsh 0710 root dsh - -"
+            "d /var/lib/dsh/podman 0700 dsh dsh - -"
+          ];
+
+          # Podman schedules health checks in the user's systemd manager.
+          systemd.services."user@${toString uid}" = {
+            overrideStrategy = "asDropin";
+            environment = podmanEnv;
           };
 
           # Keep the expanded credentials out of the admin API and autosave.
