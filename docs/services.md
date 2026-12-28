@@ -40,22 +40,31 @@ Module sources live in `hosts/_modules/nixos/services/`.
 - Run `netbox-manage migrate` after enabling/disabling plugins and after upgrades.
 - Create the admin account with `netbox-manage createsuperuser`.
 
+## Caddy
+
+Port 80 only returns a 301 redirect to the same host, path and query over
+HTTPS. The HTTP detection endpoint is separate: `http://{host}:64646/health`.
+Cloudflare DNS-01 issues certificates; address records are managed separately.
+
 ## DSH Web and Tavern
 
 On `nix-ops`, Caddy serves `https://dsh.noirprime.com` and
-`https://tavern.noirprime.com` on TCP 443. HTTP on port 80 only returns a
-301 redirect to the same path and query over HTTPS. Point internal DNS at
-the host; Cloudflare DNS-01 is for certificate issuance, not address publication.
+`https://tavern.noirprime.com` on TCP 443. Point internal DNS at the host.
 Use `soulwhisper` and the host's `apps/default/auth` password. Caddy receives
 a runtime bcrypt hash, removes `Authorization` and replaces `X-Dsh-User` on
 every request and WebSocket upgrade. Each instance has one shared owner.
 
 `podman-dsh-web` and `podman-dsh-tavern` run rootless as `dsh-web` and
 `dsh-tavern`, with private state under `/var/lib/dsh/web` and
-`/var/lib/dsh/tavern`. Each maps a separate host loopback port to port 3080
-on Podman's default rootless network. Only Caddy may connect from the host:
-other local users must not be able to supply a trusted identity header.
-Neither container receives host secrets, model credentials or the Podman socket.
+`/var/lib/dsh/tavern`. Podman maps host ports 9803 and 9804 respectively to
+container port 3080. Keep both host ports closed in the firewall. Only Caddy
+may connect locally; other users must not be able to supply a trusted identity
+header. Neither container receives host secrets, model credentials or the
+Podman socket.
+
+Use **Add workspace** to register `/workspace` in each instance. Agents and
+their subprocesses can create, edit and run project files there. Keep
+`/data/home` for user settings and credentials, not project files.
 
 Before upgrading, stop the instance and snapshot its `data` and `workspace`
 directories together. `cache`, `logs` and `backups` are not a recovery set.
@@ -78,6 +87,7 @@ Fixed allocations should not change; ranges group services by function.
 | Port | Service |
 |---|---|
 | 80, 443 | caddy |
+| 64646 | caddy detection endpoint |
 | 53 | adguard |
 | 514 | vector |
 | 2022 | sftpgo (SSH) |
@@ -137,5 +147,5 @@ Fixed allocations should not change; ranges group services by function.
 |---|---|
 | 9801 | unifi-server |
 | 9802 | netbox |
-| 9803 | DSH Web (loopback only) |
-| 9804 | DSH Tavern (loopback only) |
+| 9803 | DSH Web (Caddy upstream) |
+| 9804 | DSH Tavern (Caddy upstream) |

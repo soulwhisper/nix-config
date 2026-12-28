@@ -10,7 +10,10 @@
 
       # services enabled by optional modules
       secrets = {
-        "networking/cloudflare/auth".restartUnits = [ "caddy.service" ];
+        "networking/cloudflare/auth" = {
+          owner = config.users.users.caddy.name;
+          restartUnits = [ "caddy.service" ];
+        };
         "apps/default/auth" = {
           owner = config.users.users.hermes.name;
           restartUnits = [

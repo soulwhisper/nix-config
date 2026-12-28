@@ -42,19 +42,8 @@
 
         # : Agents
         multica-runtime.enable = true;
-        dsh = {
-          enable = true;
-          username = "soulwhisper";
-          passwordFile = config.sops.secrets."apps/default/auth".path;
-          web = {
-            domain = "dsh.noirprime.com";
-            image = "ghcr.io/soulwhisper/dsh-web@sha256:c2592b402977a06ece95ca19fe0c382027ef7b45219caf8828feafb14222b406";
-          };
-          tavern = {
-            domain = "tavern.noirprime.com";
-            image = "ghcr.io/soulwhisper/dsh-tavern@sha256:e97ee4809e82ca0e8c5716772d217a713f5b5d9d78214e3e88181432bb5d6d4d";
-          };
-        };
+        dsh.enable = true;
+        dsh.authFile = config.sops.secrets."apps/default/auth".path;
         hermes-agent = {
           enable = true;
           authFile = config.sops.secrets."apps/default/auth".path;

@@ -6,31 +6,26 @@
 }:
 let
   cfg = config.modules.services.dsh;
-  # Rootless Podman mirrors the LAN address inside each container and uses it
-  # as the peer for connections forwarded from host loopback.
-  address = lib.head (
-    lib.splitString "/" (lib.head config.systemd.network.networks."10-lan".address)
-  );
   profiles = {
     web = {
       uid = 880;
       port = 9803;
+      image = "ghcr.io/soulwhisper/dsh-web@sha256:c2592b402977a06ece95ca19fe0c382027ef7b45219caf8828feafb14222b406";
     };
     tavern = {
       uid = 881;
       port = 9804;
+      image = "ghcr.io/soulwhisper/dsh-tavern@sha256:e97ee4809e82ca0e8c5716772d217a713f5b5d9d78214e3e88181432bb5d6d4d";
     };
   };
   ports = lib.concatMapStringsSep ", " (p: toString p.port) (lib.attrValues profiles);
-  profileOptions = profile: _: {
-    domain = lib.mkOption { type = lib.types.str; };
-    image = lib.mkOption {
-      type = lib.types.strMatching "ghcr[.]io/soulwhisper/dsh-${profile}@sha256:[a-f0-9]{64}";
-    };
-  };
   mkProfile =
     profile:
-    { uid, port }:
+    {
+      uid,
+      port,
+      image,
+    }:
     let
       name = "dsh-${profile}";
       state = "/var/lib/dsh/${profile}";
@@ -41,8 +36,7 @@ let
         "logs"
         "backups"
       ];
-      inherit (cfg.${profile}) domain image;
-      backend = "127.0.0.1:${toString port}";
+      inherit (cfg.${profile}) domain;
     in
     {
       users.groups.${name}.gid = uid;
@@ -69,53 +63,64 @@ let
           user = name;
           sdnotify = "healthy";
         };
-        ports = [ "${backend}:3080" ];
-        volumes = map (mount: "${state}/${mount}:/${mount}:rw,nosuid,nodev") mounts;
+        ports = [ "${toString port}:3080" ];
+        volumes = map (mount: "${state}/${mount}:/${mount}") mounts;
+        # DSH requires a concrete IP. Rootless local forwards arrive from
+        # the container's own address, not the browser's forwarded IP.
+        entrypoint = "/bin/sh";
+        cmd = [
+          "-ec"
+          ''
+            DSH_HOST=$(hostname -i)
+            export DSH_HOST DSH_FORWARD_AUTH_TRUSTED_PROXY_CIDRS="$DSH_HOST/32"
+            exec /usr/bin/tini -- /opt/dsh/scripts/entrypoint.sh
+          ''
+        ];
         environment = {
-          DSH_HOST = address;
           DSH_PUBLIC_URL = "https://${domain}";
           DSH_TRUSTED_HOSTS = domain;
           DSH_FORWARD_AUTH_HEADER = "X-Dsh-User";
           DSH_FORWARD_AUTH_ALLOWED_SUBJECTS = cfg.username;
-          DSH_FORWARD_AUTH_TRUSTED_PROXY_CIDRS = "${address}/32";
         };
         capabilities.ALL = false;
         extraOptions = [
           "--userns=keep-id:uid=1000,gid=1000"
           "--read-only"
           "--security-opt=no-new-privileges"
-          "--tmpfs=/tmp:rw,nosuid,nodev,noexec,mode=1777,size=256m"
-          "--pids-limit=256"
-          "--memory=2g"
           "--health-on-failure=kill"
         ];
       };
-      services.caddy.virtualHosts = {
-        "http://${domain}" = {
-          logFormat = null;
-          extraConfig = "redir https://${domain}{uri} 301";
-        };
-        ${domain} = {
-          logFormat = null;
-          extraConfig = ''
-            import security_headers
-            basic_auth {
-              ${cfg.username} {$DSH_PASSWORD_HASH}
-            }
-            reverse_proxy ${backend} {
-              header_up -Authorization
-              header_up X-Dsh-User {http.auth.user.id}
-            }
-          '';
-        };
+      services.caddy.virtualHosts.${domain} = {
+        logFormat = null;
+        extraConfig = ''
+          import security_headers
+          basic_auth {
+            ${cfg.username} {$DSH_PASSWORD_HASH}
+          }
+          reverse_proxy 127.0.0.1:${toString port} {
+            header_up -Authorization
+            header_up X-Dsh-User {http.auth.user.id}
+          }
+        '';
       };
     };
 in
 {
-  options.modules.services.dsh = lib.mapAttrs profileOptions profiles // {
-    enable = lib.mkEnableOption "isolated DSH Web and Tavern instances";
-    passwordFile = lib.mkOption { type = lib.types.path; };
-    username = lib.mkOption { type = lib.types.strMatching "[A-Za-z0-9._+-]+"; };
+  options.modules.services.dsh = {
+    enable = lib.mkEnableOption "DSH Web and Tavern";
+    authFile = lib.mkOption { type = lib.types.path; };
+    username = lib.mkOption {
+      type = lib.types.strMatching "[A-Za-z0-9._+-]+";
+      default = "soulwhisper";
+    };
+    web.domain = lib.mkOption {
+      type = lib.types.str;
+      default = "dsh.noirprime.com";
+    };
+    tavern.domain = lib.mkOption {
+      type = lib.types.str;
+      default = "tavern.noirprime.com";
+    };
   };
 
   config = lib.mkIf cfg.enable (
@@ -125,19 +130,22 @@ in
           modules.services.podman.enable = true;
           assertions = [
             {
-              assertion = config.modules.services.caddy.enable && config.networking.nftables.enable;
-              message = "DSH requires Caddy and nftables to enforce the trusted proxy boundary.";
+              assertion =
+                config.modules.services.caddy.enable
+                && config.networking.firewall.enable
+                && config.networking.nftables.enable;
+              message = "DSH requires Caddy and the nftables firewall to restrict backend access.";
             }
           ];
           systemd.tmpfiles.rules = [ "d /var/lib/dsh 0711 root root - -" ];
 
           # Loopback alone does not authenticate the sender of X-Dsh-User.
           networking.nftables.tables.dsh = {
-            family = "ip";
+            family = "inet";
             content = ''
               chain output {
                 type filter hook output priority filter; policy accept;
-                ip daddr 127.0.0.1 tcp dport { ${ports} } meta skuid != ${toString config.ids.uids.caddy} reject with tcp reset
+                oifname "lo" tcp dport { ${ports} } meta skuid != ${toString config.ids.uids.caddy} reject with tcp reset
               }
             '';
           };
@@ -159,7 +167,7 @@ in
               Type = "oneshot";
               RemainAfterExit = true;
               DynamicUser = true;
-              LoadCredential = [ "password:${cfg.passwordFile}" ];
+              LoadCredential = [ "password:${cfg.authFile}" ];
               RuntimeDirectory = "dsh-password";
               RuntimeDirectoryMode = "0700";
               UMask = "0077";
