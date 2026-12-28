@@ -18,7 +18,7 @@
           owner = config.users.users.hermes.name;
           restartUnits = [
             "hermes-gateway.service"
-            "dsh-password.service"
+            "caddy-basic-auth.service"
           ];
         };
         "apps/hermes/env" = {

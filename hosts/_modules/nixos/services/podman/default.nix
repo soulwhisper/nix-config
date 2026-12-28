@@ -3,9 +3,38 @@
   lib,
   pkgs,
   ...
-}: let
+}:
+let
   cfg = config.modules.services.podman;
-in {
+
+  # Containers run by a user without a home share one private Podman store.
+  rootlessUsers = lib.groupBy (c: c.podman.user) (
+    lib.filter (
+      c: c.podman.user != "root" && config.users.users.${c.podman.user}.home == "/var/empty"
+    ) (lib.attrValues config.virtualisation.oci-containers.containers)
+  );
+  storageDir = user: "/var/lib/${user}/podman";
+  mkRootlessServices =
+    user: containers:
+    let
+      inherit (config.users.users.${user}) uid;
+      environment = {
+        XDG_CONFIG_HOME = "${storageDir user}/config";
+        XDG_DATA_HOME = storageDir user;
+      };
+    in
+    lib.genAttrs (map (c: c.serviceName) containers) (_: {
+      inherit environment;
+    })
+    # Podman schedules health checks in the user's systemd manager.
+    // lib.optionalAttrs (uid != null) {
+      "user@${toString uid}" = {
+        overrideStrategy = "asDropin";
+        inherit environment;
+      };
+    };
+in
+{
   options.modules.services.podman = {
     enable = lib.mkEnableOption "podman";
   };
@@ -22,10 +51,14 @@ in {
     # networking.dhcpcd.IPv6rs = false;
     # virtualisation.podman.defaultNetwork.settings.dns_enabled = true;
 
-    # : auto-update containers
-    # requires: labels = { "io.containers.autoupdate" = "registry"; };
+    systemd.tmpfiles.rules = lib.mapAttrsToList (
+      user: _: "d ${storageDir user} 0700 ${user} ${config.users.users.${user}.group} - -"
+    ) rootlessUsers;
+    systemd.services = lib.mkMerge (lib.mapAttrsToList mkRootlessServices rootlessUsers);
+
+    # Only containers with the io.containers.autoupdate label are updated.
     systemd.timers.podman-auto-update = {
-      wantedBy = ["timers.target"];
+      wantedBy = [ "timers.target" ];
       timerConfig = {
         OnCalendar = "daily";
         Persistent = true;
@@ -42,7 +75,7 @@ in {
         autoPrune = {
           enable = true;
           dates = "weekly";
-          flags = ["--all"];
+          flags = [ "--all" ];
         };
       };
     };
