@@ -23,6 +23,14 @@
     # services.qemuGuest.enable = true;
     # virtualisation.vmware.guest.enable = true;
 
+    networking.firewall.allowedTCPPorts = [ 64646 ];
+    services.caddy.virtualHosts."http://:64646".extraConfig = ''
+      handle {
+        respond /health "ok:f7k2-xQ9m-Tz3p" 200
+      }
+    '';
+    systemd.services.caddy.serviceConfig.ProtectHome = lib.mkForce false; # file_server
+
     modules = {
       filesystems.xfs.enable = true;
       services = {

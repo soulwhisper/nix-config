@@ -26,11 +26,8 @@
 
         # : Networking
         mihomo.enable = lib.mkForce false;
-        caddy = {
-          enable = true;
-          httpsProxyOnly = true;
-          authFile = config.sops.secrets."networking/cloudflare/auth".path;
-        };
+        caddy.enable = true;
+        caddy.authFile = config.sops.secrets."networking/cloudflare/auth".path;
 
         # : Monitoring
         scrutiny.enable = false;
@@ -51,11 +48,11 @@
           passwordFile = config.sops.secrets."apps/default/auth".path;
           web = {
             domain = "dsh.noirprime.com";
-            image = "ghcr.io/soulwhisper/dsh-web:0.4.0-rc.1-r1";
+            image = "ghcr.io/soulwhisper/dsh-web@sha256:c2592b402977a06ece95ca19fe0c382027ef7b45219caf8828feafb14222b406";
           };
           tavern = {
             domain = "tavern.noirprime.com";
-            image = "ghcr.io/soulwhisper/dsh-tavern:3.7-preview.98203e50";
+            image = "ghcr.io/soulwhisper/dsh-tavern@sha256:e97ee4809e82ca0e8c5716772d217a713f5b5d9d78214e3e88181432bb5d6d4d";
           };
         };
         hermes-agent = {
