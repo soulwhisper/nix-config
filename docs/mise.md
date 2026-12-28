@@ -17,6 +17,19 @@ available. Darwin continues to use `mise up` for the user configuration.
 On both platforms, `programs.mise.mutableSettings` allows separate user-level
 tools and test versions.
 
+Nix provides `age` and `age-keygen` for key rotation. `soulwhisper` tracks
+`prek` at `latest` in Mise to test releases ahead of the shared Nix package.
+Use `type -a prek` to check which executable your shell selects.
+
+## DSH Web
+
+Web runs `mise` with its own home and XDG directories. It does not mount
+the host's Mise installs or activate shims at startup. In a workspace, review
+the project's configuration before `mise trust`, then run `mise install` and
+`mise exec -- {command}`. Changed project configuration needs fresh approval.
+`mise exec` does not auto-install missing tools. These commands select tools
+for the child process, not the pinned Node.js and pnpm that start DSH.
+
 ## Install system tools
 
 Apply the NixOS configuration first, then run as your normal user:

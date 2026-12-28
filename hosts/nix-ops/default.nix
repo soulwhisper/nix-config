@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  toolsets,
   ...
 }:
 {
@@ -50,8 +51,14 @@
         vector.enable = true; # ep=:514
 
         # : Agents
-        dsh.enable = true;
-        multica-runtime.enable = true;
+        dsh = {
+          enable = true;
+          web.extraPackages = toolsets.agentPackages ++ [ pkgs.unstable.mise ];
+        };
+        multica-runtime = {
+          enable = true;
+          extraPackages = toolsets.agentPackages;
+        };
         hermes-agent = {
           enable = true;
           authFile = config.sops.secrets."apps/default/auth".path;

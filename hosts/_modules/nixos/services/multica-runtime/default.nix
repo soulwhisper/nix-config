@@ -10,6 +10,22 @@ let
   ompDir = "${miseInstalls}/github-can1357-oh-my-pi/latest";
   antigravityDir = "${miseInstalls}/antigravity-cli/latest";
   rtkDir = "${miseInstalls}/github-rtk-ai-rtk/latest";
+  path = with pkgs; [
+    cfg.package
+    git
+    bash
+    coreutils
+    curl
+    jq
+    gh
+    ripgrep
+    findutils
+    gnugrep
+    gnused
+    gawk
+    gnutar
+    gzip
+  ];
 in
 {
   options.modules.services.multica-runtime = {
@@ -72,25 +88,7 @@ in
       environment = {
         HOME = "/var/lib/multica-runtime";
         PATH = lib.mkForce "${ompDir}:${antigravityDir}:${rtkDir}:${
-          lib.makeBinPath (
-            [
-              cfg.package
-              pkgs.git
-              pkgs.bash
-              pkgs.coreutils
-              pkgs.curl
-              pkgs.jq
-              pkgs.gh
-              pkgs.ripgrep
-              pkgs.findutils
-              pkgs.gnugrep
-              pkgs.gnused
-              pkgs.gawk
-              pkgs.gnutar
-              pkgs.gzip
-            ]
-            ++ cfg.extraPackages
-          )
+          lib.makeBinPath (lib.unique (path ++ cfg.extraPackages))
         }";
         MULTICA_SERVER_URL = cfg.serverUrl;
         MULTICA_DAEMON_DEVICE_NAME = cfg.profile;

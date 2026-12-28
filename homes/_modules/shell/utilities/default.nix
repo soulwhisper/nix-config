@@ -1,28 +1,27 @@
 {
-  config,
-  lib,
   pkgs,
+  toolsets,
   ...
 }:
 {
   config = {
-    home.packages = with pkgs; [
-      any-nix-shell
-      btop # replace glances
-      dust # replace du
-      doggo
-      gum
-      iperf
-      lnav # less for logfile
-      lsof # replace netstat/ss
-      nixos-rebuild
-      nvd
-      procs # modern ps
-      trippy # modern traceroute and ping
-      jq
-      wget
-      yq-go
-    ];
+    home.packages =
+      (with pkgs; [
+        any-nix-shell
+        btop # replace glances
+        dust # replace du
+        doggo
+        gum
+        iperf
+        lnav # less for logfile
+        lsof # replace netstat/ss
+        nixos-rebuild
+        nvd
+        procs # modern ps
+        trippy # modern traceroute and ping
+        wget
+      ])
+      ++ toolsets.utilities;
 
     # bat
     programs.bat = {
@@ -46,6 +45,7 @@
     # fd
     programs.fd = {
       enable = true;
+      package = toolsets.programs.fd;
       hidden = true;
       extraOptions = [
         "--no-ignore"
@@ -81,6 +81,7 @@
     # ripgrep
     programs.ripgrep = {
       enable = true;
+      package = toolsets.programs.ripgrep;
       arguments = [
         "--colors=line:style:bold"
         "--max-columns-preview"

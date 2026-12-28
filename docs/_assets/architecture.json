@@ -7,7 +7,7 @@
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/soulwhisper/nix-config",
-      "revision": "11392a569a6c27f8538e29fd0f47e6f794e767f1"
+      "revision": "5ed0b4c37cc036b2461ed29c0c472194a7690082"
     },
     "viewBox": [1200, 600],
     "views": [
@@ -22,7 +22,7 @@
     { "id": "ci", "type": "external", "label": "GitHub Actions", "sublabel": "ciSystems matrix build", "pos": [40, 360], "size": [170, 64], "sources": [{ "path": ".github/workflows/nix-build.yaml", "label": "nix-build" }] },
     { "id": "flake", "type": "backend", "label": "flake.nix", "sublabel": "outputs & overlays", "pos": [270, 260], "size": [170, 70], "sources": [{ "path": "flake.nix", "line": 77, "end_line": 112, "label": "outputs" }] },
     { "id": "pkgs", "type": "backend", "label": "pkgs/", "sublabel": "custom packages, nvfetcher", "pos": [270, 460], "size": [170, 64], "sources": [{ "path": "pkgs/default.nix", "label": "callPackage set" }] },
-    { "id": "hostModules", "type": "backend", "label": "hosts/_modules", "sublabel": "common / nixos / darwin", "pos": [500, 60], "size": [180, 64], "sources": [{ "path": "hosts/_modules/common/default.nix", "label": "common" }, { "path": "hosts/_modules/nixos/default.nix", "label": "nixos" }] },
+    { "id": "hostModules", "type": "backend", "label": "hosts/_modules", "sublabel": "common / nixos / darwin", "pos": [500, 60], "size": [180, 64], "sources": [{ "path": "hosts/_modules/common/default.nix", "label": "common" }, { "path": "hosts/_modules/common/pkgs.nix", "label": "shared toolsets" }, { "path": "hosts/_modules/nixos/default.nix", "label": "nixos" }] },
     { "id": "mkSystem", "type": "backend", "label": "lib/mkSystem.nix", "sublabel": "system builders", "pos": [500, 260], "size": [180, 70], "sources": [{ "path": "lib/mkSystem.nix", "label": "mkNixosSystem / mkDarwinSystem" }] },
     { "id": "home", "type": "backend", "label": "homes/soulwhisper", "sublabel": "home-manager config", "pos": [500, 460], "size": [180, 64], "sources": [{ "path": "homes/soulwhisper/default.nix", "label": "user entrypoint" }] },
     { "id": "homeModules", "type": "backend", "label": "homes/_modules", "sublabel": "shell / dev / kubernetes", "pos": [730, 460], "size": [180, 64], "sources": [{ "path": "homes/_modules/default.nix", "label": "module index" }] },
@@ -48,7 +48,7 @@
   ],
   "cards": [
     { "dot": "cyan", "title": "Build spine", "items": ["flake.nix wires inputs into lib/mkSystem.nix builders", "mkNixosSystem builds nix-dev and nix-ops; mkDarwinSystem builds soulwhisper-mba and soulwhisper-studio", "Every host shares hosts/_modules/common plus its OS module set"] },
-    { "dot": "emerald", "title": "User environment", "items": ["home-manager integrated with useGlobalPkgs on both NixOS and Darwin", "homes/_modules provides shell, development, kubernetes, themes", "Per-host home files under homes/soulwhisper/hosts/"] },
+    { "dot": "emerald", "title": "User environment", "items": ["home-manager integrated with useGlobalPkgs on both NixOS and Darwin", "lib/toolsets.nix supplies shared tools to home-manager, DSH Web and Multica", "Per-host home files under homes/soulwhisper/hosts/"] },
     { "dot": "rose", "title": "Secrets & automation", "items": ["sops-nix decrypts age secrets at system and home level", "GitHub Actions builds the ciSystems matrix on every change", "Renovate and update-flake keep flake.lock and pkgs/ sources current"] }
   ]
 }

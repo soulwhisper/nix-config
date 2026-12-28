@@ -59,6 +59,9 @@ let
         gnumake
         binutils
       ];
+      binPath = lib.makeBinPath (
+        if profile == "web" then lib.unique (path ++ cfg.web.extraPackages) else path
+      );
     in
     {
       systemd.tmpfiles.rules = [
@@ -75,7 +78,7 @@ let
         environment = {
           HOME = "/data/home";
           SHELL = "/bin/bash";
-          PATH = lib.mkForce "/opt/dsh/runtime/node_modules/.bin:${lib.makeBinPath path}:/usr/local/bin:/bin:/usr/bin";
+          PATH = lib.mkForce "/opt/dsh/runtime/node_modules/.bin:${binPath}:/usr/local/bin:/bin:/usr/bin";
           LD_LIBRARY_PATH = lib.makeLibraryPath [
             pkgs.stdenv.cc.cc.lib
             pkgs.zlib
@@ -102,6 +105,11 @@ let
           DSH_FORWARD_AUTH_ALLOWED_SUBJECTS = "admin";
           # Any local client with backend access can assert this identity.
           DSH_FORWARD_AUTH_TRUSTED_PROXY_CIDRS = "0.0.0.0/0,::/0";
+        }
+        // lib.optionalAttrs (profile == "web") {
+          # Project tools are opt-in, never part of the service's startup PATH.
+          MISE_EXEC_AUTO_INSTALL = "false";
+          MISE_PARANOID = "config";
         }
         // lib.optionalAttrs (profile == "tavern") {
           DSH_SOURCE_ARCHIVE = "/opt/dsh/source/tavern.tar.gz";
@@ -187,6 +195,11 @@ in
     web.domain = lib.mkOption {
       type = lib.types.str;
       default = "dsh.noirprime.com";
+    };
+    web.extraPackages = lib.mkOption {
+      type = lib.types.listOf lib.types.package;
+      default = [ ];
+      description = "Additional commands on the Web profile's PATH after its pinned runtime.";
     };
     tavern.domain = lib.mkOption {
       type = lib.types.str;
