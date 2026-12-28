@@ -19,6 +19,9 @@
     # services.qemuGuest.enable = true;
     virtualisation.vmware.guest.enable = true;
 
+    # Check public DNS-01 challenges, not the LAN's private noirprime.com zone.
+    services.caddy.globalConfig = "tls_resolvers 1.1.1.1 1.0.0.1";
+
     modules = {
       filesystems.xfs.enable = true;
       services = {
@@ -26,6 +29,14 @@
 
         # : Networking
         mihomo.enable = lib.mkForce false;
+        caddy = {
+          enable = true;
+          authFile = config.sops.secrets."networking/cloudflare/auth".path;
+        };
+        authelia = {
+          enable = true;
+          authFile = config.sops.secrets."apps/default/auth".path;
+        };
 
         # : Monitoring
         scrutiny.enable = false;
@@ -39,6 +50,7 @@
         vector.enable = true; # ep=:514
 
         # : Agents
+        dsh.enable = true;
         multica-runtime.enable = true;
         hermes-agent = {
           enable = true;

@@ -62,6 +62,48 @@
         },
         "version": "cbd6bd02f80547431d0e68b095f1d3ae4aeab201"
     },
+    "dsh-tavern": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "dsh-tavern",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "soulwhisper",
+            "repo": "dsh-containers",
+            "rev": "tavern-3.7-preview.98203e50",
+            "sha256": "sha256-5K2E/+XgRPBYWesvMHSqBxnNwIFmsy2uZY1E+i98mxI=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "tavern-3.7-preview.98203e50"
+    },
+    "dsh-web": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "dsh-web",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "soulwhisper",
+            "repo": "dsh-containers",
+            "rev": "web-0.4.0-rc.1-r1",
+            "sha256": "sha256-5K2E/+XgRPBYWesvMHSqBxnNwIFmsy2uZY1E+i98mxI=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "web-0.4.0-rc.1-r1"
+    },
     "inir": {
         "cargoLock": null,
         "date": null,

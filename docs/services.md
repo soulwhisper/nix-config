@@ -40,6 +40,49 @@ Module sources live in `hosts/_modules/nixos/services/`.
 - Run `netbox-manage migrate` after enabling/disabling plugins and after upgrades.
 - Create the admin account with `netbox-manage createsuperuser`.
 
+## Authelia
+
+`modules.services.authelia` runs a loopback-only HTTP Basic verifier. It and
+Caddy can run separately; neither starts or waits for the other. An empty
+`domains` list denies all requests. There is no public Authelia site or shared
+login cookie. See [Secrets & SOPS](secrets.md#authelia) for password rotation
+and the SQLite recovery key.
+
+## DSH Web and Tavern
+
+`modules.services.dsh` requires both Caddy and Authelia to be enabled explicitly.
+Point `dsh.noirprime.com` and `tavern.noirprime.com` at `nix-ops` in private
+DNS. Caddy checks Cloudflare DNS-01 challenges through public resolvers so
+the private zone does not hide the validation records.
+HTTP redirects to HTTPS with the original path and query. Sign in as `admin`
+with the host's `apps/default/auth` password. Caddy replaces client identity
+headers with the verified user and strips the password before proxying HTTP
+or WebSocket requests. An Authelia outage blocks both sites, not Caddy's
+other routes or the separate health endpoint.
+
+Only expose the proxy. Both backends bind to loopback but trust all proxy
+addresses for debugging. **Any caller able to reach either backend can assert
+`X-Dsh-User: admin` without a password.** This includes local agents and tools.
+Do not forward the backend ports or treat the two sites as separate tenants.
+
+`dsh-web.service` and `dsh-tavern.service` run native packages pinned to
+[distribution releases](https://github.com/soulwhisper/dsh-containers/releases).
+Web includes Market, editable skills, Mnemon, Caveman and RTK OSS. Tavern
+manages its plugin set and offers corresponding source to signed-in users at
+`/distribution/source.tar.gz`.
+
+Both services use the locked, non-login `dsh` account (UID/GID `2000:2000`).
+Each has its own filesystem root, processes and temporary files. The host
+account can access both state trees, `/var/lib/dsh/web` and `/var/lib/dsh/tavern`.
+Their `data`, `workspace`, `cache`, `logs` and `backups` directories appear at
+the matching top-level paths inside each service. Use **Add workspace** to
+register `/workspace` for agents to create, edit and execute files. Keep
+`/data/home` for settings and credentials.
+
+Before an upgrade, stop the affected service and snapshot `data` and
+`workspace` together. A NixOS generation rollback does not roll back state.
+After a migration, restore the matching snapshot before starting older code.
+
 ## Proxy stacks
 
 - `mosdns + sing-box`: best general-purpose stack, especially SOCKS5.
@@ -55,6 +98,7 @@ Fixed allocations should not change; ranges group services by function.
 | Port | Service |
 |---|---|
 | 80, 443 | caddy |
+| 64646 | caddy health |
 | 53 | adguard |
 | 514 | vector |
 | 2022 | sftpgo (SSH) |
@@ -77,6 +121,7 @@ Fixed allocations should not change; ranges group services by function.
 |---|---|
 | 9000, 9001 | minio / garage / versitygw |
 | 9003, 9004 | forgejo |
+| 9091 | authelia (loopback) |
 
 ### Exporters (9100–9199)
 
@@ -114,3 +159,5 @@ Fixed allocations should not change; ranges group services by function.
 |---|---|
 | 9801 | unifi-server |
 | 9802 | netbox |
+| 9803 | DSH Web (loopback) |
+| 9804 | DSH Tavern (loopback) |

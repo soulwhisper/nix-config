@@ -7,6 +7,12 @@ fetch.github = "caddy-dns/cloudflare"
 src.git = "https://github.com/caddy-dns/cloudflare.git"
 src.branch = "master"
 # pinned = true  # pin golang version
+[dsh-web]
+fetch.github = "soulwhisper/dsh-containers"
+src.manual = "web-0.4.0-rc.1-r1"
+[dsh-tavern]
+fetch.github = "soulwhisper/dsh-containers"
+src.manual = "tavern-3.7-preview.98203e50"
 [kubecolor-catppuccin]
 fetch.github = "vkhitrin/kubecolor-catppuccin"
 src.git = "https://github.com/vkhitrin/kubecolor-catppuccin.git"

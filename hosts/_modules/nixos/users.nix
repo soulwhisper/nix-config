@@ -5,6 +5,7 @@
   ...
 }:
 let
+  dshEnabled = config.modules.services.dsh.enable;
   ifGroupsExist = groups: builtins.filter (group: builtins.hasAttr group config.users.groups) groups;
 in
 {
@@ -44,5 +45,17 @@ in
       isSystemUser = true;
     };
     users.groups.appuser.gid = 1001;
+
+    users.users.dsh = lib.mkIf dshEnabled {
+      uid = 2000;
+      group = "dsh";
+      isNormalUser = true;
+      createHome = false;
+      home = "/var/empty";
+      shell = "${pkgs.shadow}/bin/nologin";
+      hashedPassword = "!";
+    };
+    users.groups.dsh = lib.mkIf dshEnabled { gid = 2000; };
+    services.openssh.settings.DenyUsers = lib.mkIf dshEnabled [ "dsh" ];
   };
 }

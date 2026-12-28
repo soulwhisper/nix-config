@@ -4,6 +4,12 @@
   pkgs,
   ...
 }:
+let
+  autheliaKey = lib.mkIf config.modules.services.authelia.enable {
+    restartUnits = [ "authelia-main.service" ];
+    sopsFile = ./nixos.sops.yaml;
+  };
+in
 {
   config = {
     environment.systemPackages = [
@@ -19,8 +25,9 @@
       };
 
       # :: secrets
-      # services enabled by default
       secrets = {
+        "apps/authelia/jwt" = autheliaKey;
+        "apps/authelia/storage" = autheliaKey;
         "networking/easytier/config" = {
           owner = config.users.users.appuser.name;
           restartUnits = [ "easytier.service" ];

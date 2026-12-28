@@ -1,8 +1,10 @@
 { ... }: {
   imports = [
     ./adguard
+    ./authelia
     ./caddy
     ./chrony
+    ./dsh
     ./easytier
     ./exporters
     ./forgejo
