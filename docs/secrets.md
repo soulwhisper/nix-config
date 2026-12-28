@@ -26,6 +26,22 @@ age private keys are imported manually per machine:
 | macOS before migration | `/Users/<username>/Library/Application Support/sops/age/keys.txt` |
 | macOS after migration | `/Users/<username>/.config/age/nix.key` |
 
+## Authelia
+
+On `nix-ops`, `apps/default/auth` in the host SOPS file is a single bare
+password line shared with Hermes. Rotation restarts Hermes and Authelia.
+Authelia reads a private systemd credential and regenerates the `admin`
+Argon2id verifier in `/run/authelia-main` at startup. Caddy receives neither
+this file nor the verifier. Its own `networking/cloudflare/auth` credential
+restarts Caddy on rotation.
+
+`hosts/_modules/nixos/secrets/nixos.sops.yaml` holds two independent random
+values, `apps/authelia/jwt` and `apps/authelia/storage`. The age identity
+decrypts the file; it is not an application key. Keep the storage key with
+the matching `/var/lib/authelia-main/db.sqlite3` backup. Use Authelia's
+storage encryption migration before replacing that key; simply restarting
+with a new value cannot decrypt existing data.
+
 ## Conventions
 
 - Scalar values contain no spaces and no quotes.
@@ -37,6 +53,9 @@ Full example covering all known keys:
 
 ```yaml
 apps:
+  authelia:
+    jwt: { authelia-jwt-secret }
+    storage: { authelia-storage-encryption-key }
   default:
     auth: { default-password }
   hermes:

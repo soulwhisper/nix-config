@@ -41,6 +41,28 @@
     };
     date = "2026-12-06";
   };
+  dsh-tavern = {
+    pname = "dsh-tavern";
+    version = "tavern-3.7-preview.98203e50";
+    src = fetchFromGitHub {
+      owner = "soulwhisper";
+      repo = "dsh-containers";
+      rev = "tavern-3.7-preview.98203e50";
+      fetchSubmodules = false;
+      sha256 = "sha256-5K2E/+XgRPBYWesvMHSqBxnNwIFmsy2uZY1E+i98mxI=";
+    };
+  };
+  dsh-web = {
+    pname = "dsh-web";
+    version = "web-0.4.0-rc.1-r1";
+    src = fetchFromGitHub {
+      owner = "soulwhisper";
+      repo = "dsh-containers";
+      rev = "web-0.4.0-rc.1-r1";
+      fetchSubmodules = false;
+      sha256 = "sha256-5K2E/+XgRPBYWesvMHSqBxnNwIFmsy2uZY1E+i98mxI=";
+    };
+  };
   inir = {
     pname = "inir";
     version = "v3.3.0";

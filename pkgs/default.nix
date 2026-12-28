@@ -7,6 +7,8 @@
 }:
 {
   caddy-custom = pkgs.callPackage ./caddy-custom { };
+  dsh-tavern = pkgs.callPackage ./dsh-tavern { };
+  dsh-web = pkgs.callPackage ./dsh-web { };
   ii-dots = pkgs.callPackage ./ii-dots { };
   inir = pkgs.callPackage ./inir { };
   kubecolor-catppuccin = pkgs.callPackage ./kubecolor-catppuccin { };
