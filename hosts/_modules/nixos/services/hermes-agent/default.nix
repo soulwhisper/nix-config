@@ -25,10 +25,10 @@ let
   defaultPackage = hermesPackages.minimal.override {
     extraDependencyGroups = cfg.extraDependencyGroups;
     extraPythonPackages = [ hindsight-client ];
-    version = "1.1.1";
+    version = "1.1.2";
     # The tarball input carries no git metadata; keep the release stamp intact.
-    rev = "4f19896848cf7d09d934ec99c12f1c2e6c7de6ec";
-    lastModified = 1798140634;
+    rev = "d8778557d325ba4ad5c7da02ec9717c7e7b72e66";
+    lastModified = 1798421244;
   };
 
   serviceConfig = {
@@ -60,7 +60,7 @@ in
       defaultText = lib.literalExpression ''
         inputs.hermes-agent.packages.<system>.minimal.override {
           extraDependencyGroups = [ "feishu" ];
-          version = "1.1.1";
+          version = "1.1.2";
         }
       '';
       description = "Hermes Agent package. Defaults to the upstream minimal variant plus the configured extras.";
