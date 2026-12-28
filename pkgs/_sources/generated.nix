@@ -99,13 +99,13 @@
   };
   multica-cli = {
     pname = "multica-cli";
-    version = "v0.17.4";
+    version = "v0.18.0";
     src = fetchFromGitHub {
       owner = "multica-ai";
       repo = "multica";
-      rev = "v0.17.4";
+      rev = "v0.18.0";
       fetchSubmodules = false;
-      sha256 = "sha256-XUaXer/MY9lVzkst0tEwsWedBUKmKIeFV686+TVd1zw=";
+      sha256 = "sha256-qnttQ9sEazTUw8I5jZFgptFnljVLaIOKRBT5dVqYKdE=";
     };
   };
   rime-moqi-yinxing = {

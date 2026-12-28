@@ -181,12 +181,12 @@
             "name": null,
             "owner": "multica-ai",
             "repo": "multica",
-            "rev": "v0.17.4",
-            "sha256": "sha256-XUaXer/MY9lVzkst0tEwsWedBUKmKIeFV686+TVd1zw=",
+            "rev": "v0.18.0",
+            "sha256": "sha256-qnttQ9sEazTUw8I5jZFgptFnljVLaIOKRBT5dVqYKdE=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "v0.17.4"
+        "version": "v0.18.0"
     },
     "rime-moqi-yinxing": {
         "cargoLock": null,
