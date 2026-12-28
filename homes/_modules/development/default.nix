@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  toolsets,
   ...
 }:
 let
@@ -22,9 +23,7 @@ in
         openssl
         tio # serial terminal
       ])
-      ++ (with pkgs.unstable; [
-        just
-      ]);
+      ++ toolsets.tasks;
 
     # mise — runtime version manager; preferred over direnv.
     programs.mise = {
@@ -51,7 +50,6 @@ in
         tools = {
           # For post-quantum key rotation; pkgs.age remains for existing SOPS workflows.
           age = "latest";
-          prek = "latest";
         }
         // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
           "github:can1357/oh-my-pi" = "latest";

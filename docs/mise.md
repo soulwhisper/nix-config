@@ -16,6 +16,17 @@ auto-install them during `mise x`. Install them first so RTK and OMP are
 available. Darwin continues to use `mise up` for the user configuration.
 On both platforms, `programs.mise.mutableSettings` allows separate user-level
 tools and test versions.
+Nix provides `just` and `prek` directly. If an existing Mise installation
+shadows them, check `type -a just prek` and review local version overrides.
+
+## DSH Web
+
+Web runs `mise` with its own home and XDG directories. It does not mount
+the host's Mise installs or activate shims at startup. In a workspace, review
+the project's configuration before `mise trust`, then run `mise install` and
+`mise exec -- {command}`. Changed project configuration needs fresh approval.
+`mise exec` does not auto-install missing tools. These commands select tools
+for the child process, not the pinned Node.js and pnpm that start DSH.
 
 ## Install system tools
 

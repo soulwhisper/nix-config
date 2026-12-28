@@ -1,16 +1,10 @@
+{ pkgs, ... }:
+let
+  toolsets = import ../../../lib/toolsets.nix { inherit pkgs; };
+in
 {
-  config,
-  lib,
-  pkgs,
-  ...
-}: {
-  config = {
-    # This will enable python3 and uv at all hosts
-    environment.systemPackages = with pkgs; [
-      bashInteractive
-      git
-      python3
-      unstable.uv
-    ];
-  };
+  _module.args = { inherit toolsets; };
+  home-manager.extraSpecialArgs = { inherit toolsets; };
+
+  environment.systemPackages = [ pkgs.bashInteractive ] ++ toolsets.system;
 }

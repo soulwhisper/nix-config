@@ -6,6 +6,10 @@ Module sources live in `hosts/_modules/nixos/services/`.
 ## General
 
 - All `pip3`-installed Python tooling is replaced by `pkgs.unstable.uv`.
+- On `nix-ops`, DSH Web, Multica tasks and `soulwhisper` share `git`, `gh`,
+  `curl`, `jq`, `yq` (Go), `rg`, `fd`, `python3`, `uv`, `just` and `prek`,
+  plus `difft` (Difftastic) and `gitleaks` for review. This shares commands,
+  not credentials, shell aliases or access to the host Nix daemon.
 
 ## SmartX agent
 
@@ -70,6 +74,10 @@ Do not forward the backend ports or treat the two sites as separate tenants.
 Web includes Market, editable skills, Mnemon, Caveman and RTK OSS. Tavern
 manages its plugin set and offers corresponding source to signed-in users at
 `/distribution/source.tar.gz`.
+
+Web also includes [Mise for project tools](mise.md#dsh-web). Add other
+Nix-managed commands through `modules.services.dsh.web.extraPackages`.
+Neither the extra packages nor Web's Mise settings apply to Tavern.
 
 Both services use the locked, non-login `dsh` account (UID/GID `2000:2000`).
 Each has its own filesystem root, processes and temporary files. The host

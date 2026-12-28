@@ -10,6 +10,11 @@ Oh-My-Pi (`omp`), Antigravity (`agy`), and RTK (`rtk`) are provided by the
 system-wide Mise installation under `/usr/local/share/mise`. The initial
 host-wide concurrency limit is two runs.
 
+Both harnesses inherit the [shared development and review commands](services.md#general)
+from the daemon. The daemon uses the three system Mise installs directly;
+it does not put `mise` or its shims on the task PATH. OMP shell built-ins
+are not a substitute for executables that project scripts need.
+
 The default API endpoint is `http://nas.homelab.internal:9400`; override
 `modules.services.multica-runtime.serverUrl` if the server is behind an HTTPS
 proxy. Use a URL reachable from `nix-ops`, never the NAS loopback address.
