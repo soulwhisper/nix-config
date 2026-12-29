@@ -1,0 +1,54 @@
+Backport https://github.com/aturzone/deepseek-harness/commit/c338f20147ca1402abe44e1173602ec9efda1b27
+
+Callbacks created during reload inherit the AsyncLocalStorage object. Expire
+it when the operation settles, without admitting re-entry while it runs.
+Patch both the npm entry point and the exported TypeScript source.
+
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -749 +749 @@ runExclusive(operation)
+-			if (this.executing.getStore()) return Promise.reject(/* @__PURE__ */ new Error("HMR transactions cannot be nested"));
++			if (this.executing.getStore()?.active) return Promise.reject(/* @__PURE__ */ new Error("HMR transactions cannot be nested"));
+@@ -752 +752,6 @@ runExclusive(operation)
+-				return this.executing.run(true, operation);
++				const transaction = { active: true };
++				try {
++					return await this.executing.run(transaction, operation);
++				} finally {
++					transaction.active = false;
++				}
+@@ -772 +777 @@ watchConfig(filename, refresh)
+-				const dispose = await this.executing.exit(() => watchConfig(this.ownerContext, filename, this.config, () => this.runReload(refresh), () => this.executing.getStore() === true));
++				const dispose = await this.executing.exit(() => watchConfig(this.ownerContext, filename, this.config, () => this.runReload(refresh), () => this.executing.getStore()?.active === true));
+@@ -827 +832 @@ async *[Service.init]()
+-				if (!this.executing.getStore()) await this.operations;
++				if (!this.executing.getStore()?.active) await this.operations;
+@@ -1336 +1341 @@ reconcileProfile(requiredIds = [])
+-			if (this.executing.getStore() !== true) throw new Error("HMR profile reconciliation must run inside runExclusive");
++			if (this.executing.getStore()?.active !== true) throw new Error("HMR profile reconciliation must run inside runExclusive");
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -255 +255 @@ class Hmr extends Service
+-  private readonly executing = new AsyncLocalStorage<boolean>()
++  private readonly executing = new AsyncLocalStorage<{ active: boolean }>()
+@@ -269,4 +269,9 @@ class Hmr extends Service
+-    if (this.executing.getStore()) return Promise.reject(new Error('HMR transactions cannot be nested'))
++    if (this.executing.getStore()?.active) return Promise.reject(new Error('HMR transactions cannot be nested'))
+     const task = this.operations.then(async () => {
+       if (this.closing) throw new Error('HMR is disposed')
+-      return this.executing.run(true, operation)
++      const transaction = { active: true }
++      try {
++        return await this.executing.run(transaction, operation)
++      } finally {
++        transaction.active = false
++      }
+@@ -295 +300 @@ class Hmr extends Service
+-        this.ownerContext, filename, this.config, () => this.runReload(refresh), () => this.executing.getStore() === true,
++        this.ownerContext, filename, this.config, () => this.runReload(refresh), () => this.executing.getStore()?.active === true,
+@@ -363 +368 @@ class Hmr extends Service
+-      if (!this.executing.getStore()) await this.operations
++      if (!this.executing.getStore()?.active) await this.operations
+@@ -938 +943 @@ class Hmr extends Service
+-    if (this.executing.getStore() !== true) throw new Error('HMR profile reconciliation must run inside runExclusive')
++    if (this.executing.getStore()?.active !== true) throw new Error('HMR profile reconciliation must run inside runExclusive')

@@ -129,6 +129,7 @@ in
         cp -r plugins/forward-auth "$modules/@soulwhisper/dsh-forward-auth"
         grep -q session-log-deepseek "$modules/@soulwhisper/dsh-forward-auth/cordis.patch.yml"
         node patches/dsh/patch-host.mjs "$runtime"
+        patch -d "$modules/@deepseek-ai/dsh-hmr" -p1 --forward --fuzz=0 < ${./hmr-transaction.patch}
         (cd "$runtime" && node -e 'require("node-addon-require-builtin-linux-x64-gnu")')
         patchelf --set-interpreter ${stdenv.cc.bintools.dynamicLinker} \
           "$modules/@deepseek-ai/libreoffice-kit-linux-x64-glibc/bin/dsoffice"
@@ -166,6 +167,12 @@ in
         ln -s "$dsh/scripts/entrypoint.sh" "$out/bin/${pname}"
         chmod +x "$dsh/scripts/entrypoint.sh"
         runHook postInstall
+      '';
+      doInstallCheck = true;
+      installCheckPhase = ''
+        runHook preInstallCheck
+        (cd "$out/opt/dsh/runtime" && node --expose-internals --input-type=module < ${./check-hmr.mjs})
+        runHook postInstallCheck
       '';
       passthru = { inherit nodejs pnpm tools; };
       meta = {
