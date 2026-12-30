@@ -99,24 +99,24 @@
   };
   multica-cli = {
     pname = "multica-cli";
-    version = "v0.18.0";
+    version = "v0.19.0";
     src = fetchFromGitHub {
       owner = "multica-ai";
       repo = "multica";
-      rev = "v0.18.0";
+      rev = "v0.19.0";
       fetchSubmodules = false;
-      sha256 = "sha256-qnttQ9sEazTUw8I5jZFgptFnljVLaIOKRBT5dVqYKdE=";
+      sha256 = "sha256-2FPmXCCCVBZ7EGV9yTH79dqcnePsSRIf+mAKwL7KKPM=";
     };
   };
   rime-moqi-yinxing = {
     pname = "rime-moqi-yinxing";
-    version = "6472107241f5a908ccd37a0f9e5dcd09d9df84de";
+    version = "90e289ee249af28fb9e74208dfc12708fdc40e5e";
     src = fetchFromGitHub {
       owner = "gaboolic";
       repo = "rime-shuangpin-fuzhuma";
-      rev = "6472107241f5a908ccd37a0f9e5dcd09d9df84de";
+      rev = "90e289ee249af28fb9e74208dfc12708fdc40e5e";
       fetchSubmodules = false;
-      sha256 = "sha256-rEREd9FwlOf6XBk28EAu/XZ1j7WWsGj2FdVT6QTIokA=";
+      sha256 = "sha256-cgWPFmR+odxHDy5Vj19sSmq/TyPv4iFtX20xllQY8y8=";
     };
     date = "2026-12-29";
   };
